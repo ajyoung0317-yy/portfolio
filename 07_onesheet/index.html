@@ -1,0 +1,529 @@
+<meta charset="utf-8">
+<title>원시트 데모</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@700;800;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 레이아웃: 왼쪽 메시지 1장(편집), 오른쪽 채널 소재 7칸. 고친 곳은 형광 표시. 색·글꼴은 원시트 다른 페이지와 같은 토큰 */
+:root {
+  --bg: #F2F3F6; --panel: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D9DCE4;
+  --accent: #3046C9; --accent-soft: #E4E8FB; --on-accent: #FFFFFF; --mark: #FFE27A; --mark-ink: #15171E;
+  --warn: #C2412D; --warn-soft: #FBE6E1; --ok: #1F7A55;
+  --headline: "Black Han Sans", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --display: "IBM Plex Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --card: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111319; --panel: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --on-accent: #111319; --mark: #6B5310; --mark-ink: #FFF4D0;
+  --warn: #FF8B74; --warn-soft: #3A211C; --ok: #6FD3A6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111319; --panel: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --on-accent: #111319; --mark: #6B5310; --mark-ink: #FFF4D0;
+  --warn: #FF8B74; --warn-soft: #3A211C; --ok: #6FD3A6; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 6px; margin-bottom: 22px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+h1 { font: 400 clamp(26px, 3.6vw, 38px)/1.2 var(--headline); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { color: var(--muted); max-width: 66ch; margin: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 860px) { .sheet { position: static; } }
+.sheet h2, .outs h2 { font: 700 17px/1.3 var(--display); margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sheet h2 small, .outs h2 small { font: 500 11px/1 var(--mono); color: var(--muted); letter-spacing: .05em; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+input, select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#core { font-weight: 700; border-color: var(--accent); background: var(--accent-soft); }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scen { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.scen p { margin: 0; font-size: 13px; color: var(--muted); }
+button { font: 600 14px/1.2 var(--display); border-radius: 6px; padding: 10px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button small { display: block; font: 400 12px/1.4 var(--body); opacity: .8; margin-top: 2px; }
+.status { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+.status b { font: 700 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.status .sep { width: 1px; align-self: stretch; background: var(--line); }
+.pill { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); }
+.pill.chg { background: var(--mark); color: var(--mark-ink); }
+.pill.bad { background: var(--warn-soft); color: var(--warn); }
+.outs { display: grid; gap: 14px; min-width: 0; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+.out { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.out.changed { border-color: var(--accent); }
+#o-tags { grid-column: 1 / -1; }
+.works { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.work { text-align: left; }
+.work.on { border-color: var(--accent); background: var(--accent-soft); }
+.req { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.log-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.log-head h3 { font: 700 15px/1.3 var(--display); margin: 0; }
+.log-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.log-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+.log-list .when { font: 500 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.log-list .what { min-width: 0; overflow-wrap: anywhere; }
+.log-list .what b { font-weight: 700; }
+.log-list .what small { display: block; color: var(--muted); font-size: 12px; }
+.log-list .st { font: 500 12px/1 var(--mono); padding: 4px 8px; border-radius: 99px; background: var(--mark); color: var(--mark-ink); white-space: nowrap; }
+.log-list .st.hold { background: var(--warn-soft); color: var(--warn); }
+@media (max-width: 520px) { .log-list li { grid-template-columns: minmax(0, 1fr); } }
+.out.banned { border-color: var(--warn); }
+.out header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+.out h3 { font: 600 13px/1.3 var(--display); margin: 0; color: var(--muted); }
+.out .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.out .blogtitle { font: 700 17px/1.45 var(--display); }
+mark { background: var(--mark); color: var(--mark-ink); padding: 0 2px; border-radius: 3px; }
+mark.bad { background: var(--warn-soft); color: var(--warn); text-decoration: underline wavy; }
+.vis { position: relative; overflow: hidden; border-radius: 6px; background: #000; color: #fff; }
+.vis img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vis .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.82) 100%); }
+.vis .copy { position: absolute; left: 7%; right: 7%; bottom: 7%; display: grid; gap: 6px; }
+.vis .tag { justify-self: start; font: 800 11px/1 var(--card); padding: 4px 9px; border-radius: 99px; background: #fcd34d; color: #78350f; }
+.vis .kick { font: 700 12px/1.2 var(--card); color: #ffc861; }
+.vis .big { font: 900 clamp(17px, 2.3vw, 24px)/1.22 var(--card); letter-spacing: -.03em; }
+.vis .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: rgba(255,255,255,.55); }
+.vis mark { background: rgba(255,226,122,.9); color: #1d1b18; }
+.thumb { aspect-ratio: 1 / 1; max-width: 100%; }
+.cover { aspect-ratio: 4 / 5; max-width: 100%; }
+.cover img { object-position: 66% 30%; }
+.thumb img { object-position: 30% 50%; }
+.manual { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.manual h3 { font: 700 15px/1.3 var(--display); margin: 0; }
+.manual ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; color: var(--muted); }
+.manual .vs { font-size: 13px; }
+.ai { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.ai-head { margin: 0; font: 700 15px/1.3 var(--display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ai-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.ai-status.err { color: var(--warn); }
+.pill.ai-on { background: var(--accent-soft); color: var(--accent); }
+.out .by { font: 500 11px/1 var(--mono); color: var(--accent); }
+button:disabled { opacity: .55; cursor: wait; }
+footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) { .out { transition: border-color .25s; } }
+
+/* 원시트 공통 상단 내비 */
+.sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; letter-spacing: -.01em; }
+.sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
+.sitenav a:hover, .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
+.sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+</style>
+
+<div class="wrap">
+  <nav class="sitenav" aria-label="원시트 포트폴리오 페이지"><span class="brand">원시트</span><a href="https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk" target="_blank" rel="noopener">케이스 스터디</a><a href="https://claude.ai/artifact/SMCo7v4y3Q4RCsrsix1nnZ" target="_blank" rel="noopener">발표 재료</a><a href="https://claude.ai/artifact/E3XkWKRYHLdTdNDyJZAXaf" target="_blank" rel="noopener">퍼소나·여정</a><a href="https://claude.ai/artifact/LQk42BfxHLk5PAZZbRYcCg" target="_blank" rel="noopener" aria-current="page">데모</a><a href="https://claude.ai/artifact/Dmsv45Zkx69TLEWwTuigQT" target="_blank" rel="noopener">인터뷰 질문지</a><a href="https://claude.ai/artifact/8TgGrhnxCbYAimbA7iRRFn" target="_blank" rel="noopener">3분 발표</a></nav>
+  <header>
+    <span class="eyebrow">원시트 One Sheet · 프로토타입</span>
+    <h1>메시지 한 장을 고치면, 모든 채널 소재가 같이 바뀝니다</h1>
+    <p class="lede">독립 다큐 &lt;공순이&gt;의 실제 리뷰 소재로 만든 데모입니다. 왼쪽 메시지 1장에서 한 단어만 바꿔 보세요. 블로그 제목, 썸네일, 카드뉴스 표지, 캡션, 릴스 첫 자막, 보도자료, 해시태그가 함께 바뀌고, 바뀐 곳과 금지어가 표시됩니다.</p>
+  </header>
+
+  <div class="grid">
+    <form class="sheet" id="sheet" autocomplete="off">
+      <h2>메시지 1장 <small>SOURCE OF TRUTH</small></h2>
+      <div class="works" role="group" aria-label="작품 고르기">
+        <button type="button" class="work on" data-work="gong" aria-pressed="true">공순이<small>가족 다큐 · 따뜻하게</small></button>
+        <button type="button" class="work" data-work="trophy" aria-pressed="false">트로피<small>성장영화 · 담백하게</small></button>
+      </div>
+      <label for="title">작품명<input id="title" value="공순이"></label>
+      <label for="core">핵심 메시지 (쉼표로 두 줄)
+        <input id="core" value="부끄러웠던 이름, 자랑스러운 이름">
+      </label>
+      <label for="sub">한 줄 설명<input id="sub" value="딸이 3년 동안 따라다닌 엄마의 일터"></label>
+      <div class="row2">
+        <label for="tone">톤
+          <select id="tone"><option value="warm">따뜻하게</option><option value="plain">담백하게</option></select>
+        </label>
+        <label for="score">온우주별점<input id="score" value="5.0" inputmode="decimal"></label>
+      </div>
+      <label for="keywords">키워드 (쉼표로)<input id="keywords" value="엄마영화, 가족다큐, 독립영화추천"></label>
+      <label for="banned">금지어 (쉼표로)<input id="banned" value="결국, 역대급, 무조건, 눈물 버튼"></label>
+      <p class="hint">금지어는 스포일러를 부르는 말(결국)과 과장어입니다. 소재 어디에 들어가도 빨간 표시가 뜹니다.</p>
+
+      <div class="req">
+        <label for="who">이번 수정을 요청한 곳
+          <select id="who">
+            <option>대표</option><option>해외 권리자(제작사·세일즈사)</option><option>감독</option><option>극장</option><option>홍보대행사</option><option>팀 내부</option>
+          </select>
+        </label>
+        <button type="button" id="logBtn">이 수정 기록하기</button>
+        <p class="hint" id="logHint">고친 칸, 요청한 곳, 함께 바뀐 소재 수가 변경 기록에 한 줄로 남습니다. message.md의 「바뀐 기록」과 같은 모양입니다.</p>
+      </div>
+
+      <div class="scen">
+        <p>퍼소나의 짜증 모먼트를 그대로 해 보기</p>
+        <button type="button" class="primary" id="s1">D-5 밤 10시 40분: 대표의 카피 한 단어 수정<small>"자랑스러운 이름"을 "다시 부르는 이름"으로, 기록까지</small></button>
+        <button type="button" id="s2">D-4 해외 권리자의 수정 요청<small>한 줄 설명에 금지어 "결국"이 섞인 경우, 기록에 "보류"로 남음</small></button>
+        <button type="button" id="reset">처음 메시지로 되돌리기 (기록도 지움)</button>
+      </div>
+
+      <div class="ai" id="aiBox">
+        <p class="ai-head">AI 재작성 <span class="pill" id="aiMode">문장 틀로 조립 중</span></p>
+        <p class="hint">메시지를 고친 뒤 누르면 Claude가 채널마다 말투에 맞춰 다시 씁니다. 처음 누를 때 Claude 사용 허락을 한 번 묻고, 보는 사람의 Claude 사용량을 씁니다.</p>
+        <div class="ai-row">
+          <button type="button" class="primary" id="aiGo">AI로 7개 소재 다시 쓰기</button>
+          <button type="button" id="aiStop" hidden>멈추기</button>
+        </div>
+        <p class="ai-status" id="aiStatus" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <section class="outs" aria-live="polite">
+      <div class="status">
+        <span>고친 칸 <b id="nEdit">0</b></span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>함께 바뀐 소재 <b id="nChg">0</b> / 7</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>금지어 걸림 <b id="nBad">0</b></span>
+        <span class="pill" id="when">처음 메시지 그대로예요</span>
+      </div>
+
+      <div class="cards">
+        <article class="out" id="o-blog">
+          <header><h3>블로그 제목·도입</h3><span class="pill">네이버 블로그</span></header>
+          <div class="txt blogtitle" data-k="blogTitle"></div>
+          <div class="txt" data-k="blogIntro"></div>
+        </article>
+
+        <article class="out" id="o-thumb">
+          <header><h3>블로그 썸네일</h3><span class="pill">1080×1080</span></header>
+          <div class="vis thumb">
+            <img id="imgThumb" onerror="this.style.visibility='hidden'" src="still-cover.jpg" alt="함께 크게 웃는 엄마와 딸">
+            <div class="shade"></div>
+            <div class="copy"><span class="tag">영화 리뷰</span><div class="big" data-k="thumb"></div></div>
+            <span class="credit" id="crThumb">ⓒ 필름땀</span>
+          </div>
+        </article>
+
+        <article class="out" id="o-cover">
+          <header><h3>카드뉴스 표지</h3><span class="pill">1080×1350</span></header>
+          <div class="vis cover">
+            <img id="imgCover" onerror="this.style.visibility='hidden'" src="still-gong-mom.jpg" alt="노란 작업 장갑을 끼고 이야기하는 어머니 김공순 씨">
+            <div class="shade"></div>
+            <div class="copy"><div class="kick" data-k="kick"></div><div class="big" data-k="cover"></div></div>
+            <span class="credit" id="crCover">© 필름땀</span>
+          </div>
+        </article>
+
+        <article class="out" id="o-cap">
+          <header><h3>인스타 캡션 첫머리</h3><span class="pill">@onspace.film_</span></header>
+          <div class="txt" data-k="caption"></div>
+        </article>
+
+        <article class="out" id="o-reel">
+          <header><h3>릴스 첫 자막 (0~3초)</h3><span class="pill">9:16</span></header>
+          <div class="txt blogtitle" data-k="reel"></div>
+        </article>
+
+        <article class="out press" id="o-press">
+          <header><h3>보도자료 제목·리드</h3><span class="pill">배급사 마케터용 · 예시</span></header>
+          <div class="txt blogtitle" data-k="pressTitle"></div>
+          <div class="txt" data-k="pressLead"></div>
+        </article>
+
+        <article class="out" id="o-tags">
+          <header><h3>해시태그</h3><span class="pill">블로그·인스타 공통</span></header>
+          <div class="txt" data-k="tags"></div>
+        </article>
+      </div>
+
+      <div class="log">
+        <div class="log-head"><h3>변경 기록</h3><span class="pill" id="logSum">아직 기록이 없어요</span></div>
+        <ol id="logList" class="log-list"></ol>
+        <p class="hint" id="logEmpty">수정을 기록하면 여기에 쌓입니다. 누가 무엇을 바꿨고, 그 한 번으로 소재가 몇 곳 바뀌었는지 한눈에 봅니다.</p>
+      </div>
+
+      <div class="manual">
+        <h3>같은 수정을 손으로 하면</h3>
+        <ol>
+          <li>블로그 원고에서 제목과 도입 문단 고치기</li>
+          <li>썸네일 HTML 문구 고치고 다시 캡처</li>
+          <li>카드뉴스 표지 문구 고치고 PNG 다시 저장</li>
+          <li>인스타 캡션 첫 줄 고치기</li>
+          <li>릴스 자막 파일 고치고 다시 내보내기</li>
+          <li>보도자료 제목·리드 고쳐 기자 배포본 다시 만들기</li>
+          <li>바뀐 소재를 하나씩 다시 검수하고 전달하기</li>
+        </ol>
+        <p class="vs" id="vs">한 단어를 바꾸면 일곱 곳을 따로 열어야 합니다. 원시트에서는 한 칸만 고칩니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>프로토타입: 메시지를 고치면 먼저 정해 둔 문장 틀로 바로 조립하고, "AI로 7개 소재 다시 쓰기"를 누르면 Claude가 메시지 1장과 지금 소재를 읽고 채널별 말투로 다시 씁니다. 어느 쪽이든 바뀐 곳(노랑)과 금지어(빨강)를 같은 방식으로 표시합니다. AI 결과는 사람이 확인한 뒤 발행합니다.</span>
+    <span>사진: KMDb 「공순이」 공식 스틸 ⓒ 필름땀. 리뷰 문구: 온우주(onspace.film_) &lt;공순이&gt; 리뷰, 2026-12-02.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fields = ['title','core','sub','tone','score','keywords','banned'];
+  const PRESETS = {
+    gong: {
+      sheet: { title: '공순이', core: '부끄러웠던 이름, 자랑스러운 이름', sub: '딸이 3년 동안 따라다닌 엄마의 일터', tone: 'warm', score: '5.0', keywords: '엄마영화, 가족다큐, 독립영화추천', banned: '결국, 역대급, 무조건, 눈물 버튼' },
+      genre: '다큐멘터리 영화 리뷰', introLead: '흔한 효도 다큐가 아닙니다.', director: '유소영', reviewNo: '여덟 번째', emoji: ' 🌼',
+      pressTail: '전주 사흘 매진 다큐',
+      pressLead: (title, sub) => `유소영 감독의 첫 장편 다큐멘터리 <${title}>가 관객을 찾고 있다. ${sub} 기록한 이 작품은 제27회 전주국제영화제 한국경쟁 부문에서 처음 공개돼 상영 사흘간 매진을 기록했다.`,
+      pressFacts: '감독 유소영, 3년 촬영, 전주국제영화제 한국경쟁, 상영 사흘간 매진',
+      img: 'still-cover.jpg', coverImg: 'still-gong-mom.jpg', thumbAlt: '함께 크게 웃는 엄마와 딸', coverAlt: '노란 작업 장갑을 끼고 이야기하는 어머니 김공순 씨', thumbPos: '30% 50%', coverPos: '66% 30%', credit: '필름땀',
+      s1: { field: 'core', value: '부끄러웠던 이름, 다시 부르는 이름', who: '대표', label: '"자랑스러운 이름"을 "다시 부르는 이름"으로' },
+      s2: { field: 'sub', value: '딸이 결국 3년 동안 따라다닌 엄마의 일터', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 금지어 "결국"이 섞인 경우' }
+    },
+    trophy: {
+      sheet: { title: '트로피', core: '아버지의 훈장, 소희의 트로피', sub: '조선학교에 다니는 열네 살 재일코리안 소녀의 이야기', tone: 'plain', score: '3.0', keywords: '재일코리안, 조선학교, 성장영화', banned: '결국, 끝내, 조국, 북한 사람들, 찬양' },
+      genre: '영화 리뷰', introLead: '흔한 청춘 영화가 아닙니다.', director: '손명아', reviewNo: '아홉 번째', emoji: ' 🏅',
+      pressTail: '부천 매진작 12월 개봉 예정',
+      pressLead: (title, sub) => `손명아 감독의 장편 데뷔작 <${title}>가 12월 국내 개봉을 앞두고 있다. ${sub} 그린 이 작품은 제30회 부천국제판타스틱영화제에서 두 회차 모두 매진됐고, 감독은 일본 TAMA 영화상 최우수 신진감독상을 받았다.`,
+      pressFacts: '감독 손명아 장편 데뷔작, 12월 국내 개봉 예정(날짜 미정), 부천국제판타스틱영화제 두 회차 매진, TAMA 영화상 최우수 신진감독상',
+      img: 'still-trophy.jpg', thumbAlt: '교복 차림으로 뒤를 돌아보는 소희', coverAlt: '뒤를 돌아보는 소희', thumbPos: '45% 30%', coverPos: '58% 30%', credit: '2026 K2 Pictures',
+      s1: { field: 'core', value: '아버지의 훈장, 소희의 무대', who: '대표', label: '"소희의 트로피"를 "소희의 무대"로' },
+      s2: { field: 'sub', value: '조국의 훈장을 판 열네 살 재일코리안 소녀의 이야기', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 관점이 실린 금지어 "조국"이 섞인 경우' }
+    }
+  };
+  let P = PRESETS.gong;
+  let initial = {}; fields.forEach(f => initial[f] = P.sheet[f]);
+
+  // 받침 유무로 조사 고르기
+  const hasBatchim = w => { const c = (w || '').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+  const j = (w, a, b) => w + (hasBatchim(w) ? a : b);
+  const list = s => s.split(',').map(x => x.trim()).filter(Boolean);
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function build(m) {
+    const [l1, l2 = ''] = m.core.split(',').map(s => s.trim());
+    const warm = m.tone === 'warm';
+    const title = m.title.trim();
+    const sc = parseFloat(m.score) || 0;
+    const stars = '★'.repeat(Math.round(sc)) + '☆'.repeat(Math.max(0, 5 - Math.round(sc)));
+    return {
+      blogTitle: `${title} ${P.genre} | ${l1}${l2 ? ', ' + l2 : ''}`,
+      blogIntro: `${P.introLead} ${j(m.sub, '을', '를')} 따라가며, ${l1}에서 ${l2 || l1}까지 걸어가는 기록${warm ? '이었죠.' : '입니다.'}`,
+      thumb: `${l1}\n${l2}`,
+      kick: `${P.director} 감독 · <${title}>`,
+      cover: `${l1},\n${l2}`,
+      caption: `${m.core}${P.emoji}\n#온우주리뷰 ${P.reviewNo}, ${P.director} 감독 <${title}>\n\n${m.sub}.\n🌌 온우주별점 ${stars} ${sc.toFixed(1)} / 5`,
+      reel: `"${l1}"\n→ ${l2}`,
+      pressTitle: `<${title}>, "${l1}${l2 ? ', ' + l2 : ''}"…${P.pressTail}`,
+      pressLead: P.pressLead(title, j(m.sub, '을', '를')),
+      tags: [title, title + '리뷰', ...list(m.keywords).map(k => k.replace(/\s/g, '')), '온우주리뷰', 'onspace_film'].map(t => '#' + t).join(' ')
+    };
+  }
+
+  // 낱말 단위 비교: 기준본에 없던 낱말을 표시
+  function diffMark(base, now, banned) {
+    const tok = s => s.split(/(\s+)/);
+    const a = tok(base), b = tok(now);
+    const n = a.length, m = b.length;
+    const dp = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let k = m - 1; k >= 0; k--)
+      dp[i][k] = a[i] === b[k] ? dp[i+1][k+1] + 1 : Math.max(dp[i+1][k], dp[i][k+1]);
+    let i = 0, k = 0, out = '';
+    while (k < m) {
+      if (i < n && a[i] === b[k]) { out += wrapBad(esc(b[k]), banned); i++; k++; }
+      else if (i < n && dp[i+1][k] >= dp[i][k+1]) { i++; }
+      else { out += /^\s+$/.test(b[k]) ? b[k] : '<mark>' + wrapBad(esc(b[k]), banned) + '</mark>'; k++; }
+    }
+    return out;
+  }
+  function wrapBad(html, banned) {
+    banned.forEach(w => { if (w) html = html.split(esc(w)).join('<mark class="bad">' + esc(w) + '</mark>'); });
+    return html;
+  }
+
+  const groups = { 'o-blog': ['blogTitle','blogIntro'], 'o-thumb': ['thumb'], 'o-cover': ['kick','cover'], 'o-cap': ['caption'], 'o-reel': ['reel'], 'o-press': ['pressTitle','pressLead'], 'o-tags': ['tags'] };
+  const KEYS = ['blogTitle','blogIntro','thumb','kick','cover','caption','reel','pressTitle','pressLead','tags'];
+  let base = build(initial);
+  let aiOut = null;          // AI가 쓴 소재 (메시지를 다시 고치면 지움)
+
+  function sheetNow() { const m = {}; fields.forEach(f => m[f] = $(f).value); return m; }
+
+  function render() {
+    const m = sheetNow();
+    const tpl = build(m);
+    const now = aiOut ? Object.fromEntries(KEYS.map(k => [k, typeof aiOut[k] === 'string' && aiOut[k].trim() ? aiOut[k] : tpl[k]])) : tpl;
+    const mode = $('aiMode');
+    mode.textContent = aiOut ? 'Claude가 다시 쓴 버전' : '문장 틀로 조립 중';
+    mode.classList.toggle('ai-on', !!aiOut);
+    const banned = list(m.banned);
+    let chg = 0, bad = 0;
+    Object.entries(groups).forEach(([id, keys]) => {
+      const el = $(id); let changed = false, hasBad = false;
+      keys.forEach(key => {
+        const node = el.querySelector(`[data-k="${key}"]`);
+        node.innerHTML = diffMark(base[key], now[key], banned).replace(/\n/g, node.closest('.vis') ? '<br>' : '\n');
+        if (base[key] !== now[key]) changed = true;
+        if (banned.some(w => w && now[key].includes(w))) hasBad = true;
+      });
+      el.classList.toggle('changed', changed); el.classList.toggle('banned', hasBad);
+      if (changed) chg++; if (hasBad) bad++;
+    });
+    const edits = fields.filter(f => m[f] !== initial[f]).length;
+    $('nEdit').textContent = edits; $('nChg').textContent = chg; $('nBad').textContent = bad;
+    const w = $('when');
+    w.className = 'pill' + (bad ? ' bad' : chg ? ' chg' : '');
+    w.textContent = bad ? '금지어를 고쳐야 내보낼 수 있어요' : chg ? '바뀐 곳을 노란색으로 표시했어요' : '처음 메시지 그대로예요';
+    $('vs').textContent = chg
+      ? `손으로 하면 ${chg}곳을 따로 열어 고치고 다시 검수해야 합니다. 원시트에서는 ${edits}칸만 고쳤습니다.`
+      : '한 단어를 바꾸면 일곱 곳을 따로 열어야 합니다. 원시트에서는 한 칸만 고칩니다.';
+  }
+
+  function sheetChanged() {
+    if (aiOut) { aiOut = null; setStatus('메시지를 바꿔서 문장 틀로 돌아왔어요. 다시 누르면 새 메시지로 다시 써요.'); }
+    render();
+  }
+  $('sheet').addEventListener('input', sheetChanged);
+  $('sheet').addEventListener('submit', e => e.preventDefault());
+  $('s1').addEventListener('click', () => { $(P.s1.field).value = P.s1.value; $('who').value = P.s1.who; sheetChanged(); addLog('D-5 22:40'); });
+  $('s2').addEventListener('click', () => { $(P.s2.field).value = P.s2.value; $('who').value = P.s2.who; sheetChanged(); addLog('D-4 10:15'); });
+  function resetAll() { fields.forEach(f => $(f).value = initial[f]); aiOut = null; setStatus(''); lastLogged = { ...initial }; logs.length = 0; drawLog(); $('logHint').textContent = '고친 칸, 요청한 곳, 함께 바뀐 소재 수가 변경 기록에 한 줄로 남습니다. message.md의 「바뀐 기록」과 같은 모양입니다.'; render(); }
+  function useWork(key) {
+    if (ctl) ctl.abort();
+    P = PRESETS[key];
+    initial = { ...P.sheet }; base = build(initial);
+    document.querySelectorAll('.work').forEach(b => { const on = b.dataset.work === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const it = $('imgThumb'), ic = $('imgCover');
+    it.src = P.img; ic.src = P.coverImg || P.img; it.alt = P.thumbAlt; ic.alt = P.coverAlt;
+    it.style.objectPosition = P.thumbPos; ic.style.objectPosition = P.coverPos;
+    $('crThumb').textContent = 'ⓒ ' + P.credit; $('crCover').textContent = '© ' + P.credit;
+    $('s1').querySelector('small').textContent = P.s1.label + ', 기록까지';
+    $('s2').querySelector('small').textContent = P.s2.label + ', 기록에 "보류"로 남음';
+    resetAll();
+  }
+  document.querySelectorAll('.work').forEach(b => b.addEventListener('click', () => useWork(b.dataset.work)));
+  $('reset').addEventListener('click', resetAll);
+
+  // ── 변경 기록 ──
+  const LABEL = { title: '작품명', core: '핵심 메시지', sub: '한 줄 설명', tone: '톤', score: '온우주별점', keywords: '키워드', banned: '금지어' };
+  const TONE = { warm: '따뜻하게', plain: '담백하게' };
+  const show = (f, v) => f === 'tone' ? TONE[v] || v : v;
+  let lastLogged = { ...initial };
+  const logs = [];
+  function addLog(whenText) {
+    const m = sheetNow();
+    const changed = fields.filter(f => m[f] !== lastLogged[f]);
+    if (!changed.length) { $('logHint').textContent = '지난 기록 뒤로 바뀐 칸이 없어요. 칸을 고친 다음 눌러 주세요.'; return; }
+    render();
+    const prevOut = build(lastLogged), nowOut = build(m), banned = list(m.banned);
+    const chg = Object.values(groups).filter(keys => keys.some(k => prevOut[k] !== nowOut[k])).length;
+    const bad = KEYS.some(k => banned.some(w => w && nowOut[k].includes(w))) ? 1 : 0;
+    const now = new Date();
+    logs.push({
+      when: whenText || (String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')),
+      who: $('who').value,
+      items: changed.map(f => ({ label: LABEL[f], from: show(f, lastLogged[f]), to: show(f, m[f]) })),
+      chg, hold: bad > 0
+    });
+    lastLogged = { ...m };
+    $('logHint').textContent = '기록했어요. 아래 「변경 기록」에서 확인할 수 있어요.';
+    drawLog();
+  }
+  function drawLog() {
+    const ol = $('logList'); ol.textContent = '';
+    logs.forEach(l => {
+      const li = document.createElement('li');
+      const w = document.createElement('span'); w.className = 'when'; w.textContent = l.when;
+      const what = document.createElement('div'); what.className = 'what';
+      const head = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = l.who; head.append(b, ' 요청 · ', l.items.map(i => i.label).join(', '));
+      what.append(head);
+      l.items.forEach(i => { const s = document.createElement('small'); s.textContent = '"' + i.from + '" → "' + i.to + '"'; what.append(s); });
+      const st = document.createElement('span'); st.className = 'st' + (l.hold ? ' hold' : '');
+      st.textContent = l.hold ? '금지어 · 내보내기 보류' : '소재 ' + l.chg + '곳 다시 만듦';
+      li.append(w, what, st); ol.append(li);
+    });
+    $('logEmpty').hidden = logs.length > 0;
+    const whos = new Set(logs.map(l => l.who));
+    $('logSum').textContent = logs.length ? `요청 ${logs.length}건 · 요청한 곳 ${whos.size}곳 · 다시 만든 소재 ${logs.filter(l => !l.hold).reduce((a, l) => a + l.chg, 0)}곳` + (logs.some(l => l.hold) ? ` · 보류 ${logs.filter(l => l.hold).length}건` : '') : '아직 기록이 없어요';
+  }
+  $('logBtn').addEventListener('click', () => addLog());
+
+  // ── AI 재작성 (claude.use("sample")) ──
+  function setStatus(t, err) { const s = $('aiStatus'); s.textContent = t; s.classList.toggle('err', !!err); }
+  const ERR = {
+    not_granted: 'Claude 사용을 허락하지 않아서 문장 틀로만 보여 드려요.',
+    sampling_disabled: '이 계정에서는 Claude를 쓸 수 없어 문장 틀로만 보여 드려요.',
+    rate_limited: '잠시 사용량이 많아요. 조금 뒤에 다시 눌러 주세요.',
+    session_expired: '다시 로그인한 뒤 눌러 주세요.',
+    invalid_json: 'AI 답을 읽지 못했어요. 한 번 더 눌러 주세요.',
+    refused: 'AI가 이 내용으로는 다시 쓰지 않았어요. 메시지를 바꿔 보세요.',
+    empty_completion: 'AI 답이 비어 있었어요. 한 번 더 눌러 주세요.'
+  };
+  function buildPrompt(m) {
+    const cur = build(m);
+    return [
+      '너는 한국 영화 리뷰 계정 "온우주(onspace.film_)"의 카피라이터다. 아래 "메시지 1장"이 모든 채널의 기준이다.',
+      '"원래 소재"는 메시지를 고치기 전에 실제로 발행하려던 문구다. 바뀐 메시지에 맞춰 각 소재를 다시 써라.',
+      '',
+      '규칙:',
+      '- 원래 소재의 사실·구조·말투는 최대한 그대로 두고, 바뀐 메시지가 닿는 부분만 고친다. 고칠 필요가 없는 소재는 글자 그대로 돌려준다.',
+      '- 사실은 원래 소재와 메시지 1장에 있는 것만 쓴다. 새 사실, 수치, 수상, 줄거리를 지어내지 않는다. 결말이나 반전을 암시하지 않는다.',
+      '- 금지어 목록의 말은 어디에도 쓰지 않는다.',
+      '- blogTitle: "작품명 ' + P.genre + ' | 감성 한 줄" 형식 유지. blogIntro: 합쇼체(~입니다) 1~2문장.',
+      '- thumb, cover: 줄바꿈 \\n 으로 나눈 두 줄, 줄마다 14자 이내, 이모지 금지. cover 첫 줄은 쉼표로 끝낸다.',
+      '- kick: 원래 그대로 두는 것이 기본. 이모지 금지.',
+      '- caption: ~어요체. 첫 줄 끝에만 이모지 하나 허용. 둘째 줄 "#온우주리뷰 ' + P.reviewNo + ', ' + P.director + ' 감독 <작품명>"과 별점 줄은 유지.',
+      '- reel: 릴스 0~3초 첫 자막, 두 줄. tags: 공백으로 나눈 해시태그.',
+      '- pressTitle, pressLead: 보도자료. 신문 기사체(~다), 객관적으로. 감상·별점·이모지 금지. pressLead는 3문장 이내, 원래 리드의 사실(' + P.pressFacts + ')만 쓴다.',
+      '',
+      '메시지 1장:',
+      JSON.stringify({ 작품명: m.title, 핵심메시지: m.core, 한줄설명: m.sub, 톤: m.tone === 'warm' ? '따뜻하게' : '담백하게', 온우주별점: m.score, 키워드: list(m.keywords), 금지어: list(m.banned) }, null, 1),
+      '',
+      '원래 소재(메시지 고치기 전):',
+      JSON.stringify(base, null, 1),
+      '',
+      '틀로 조립한 새 초안(참고용, 어색하면 고쳐도 됨):',
+      JSON.stringify(cur, null, 1),
+      '',
+      '답은 JSON 객체 하나만. 키: ' + KEYS.join(', ') + '. 값은 모두 문자열.'
+    ].join('\n');
+  }
+
+  let sample = null, ctl = null, timer = null;
+  (async () => {
+    try { sample = window.claude && await window.claude.use('sample'); } catch (e) { sample = null; }
+    if (!sample) {
+      $('aiGo').disabled = true;
+      setStatus('이 화면에서는 AI 재작성을 쓸 수 없어 문장 틀로만 보여 드려요. claude.ai에서 열면 쓸 수 있어요.');
+    }
+  })();
+
+  $('aiStop').addEventListener('click', () => ctl && ctl.abort());
+  $('aiGo').addEventListener('click', async () => {
+    if (!sample) return;
+    const m = sheetNow();
+    ctl = new AbortController();
+    const go = $('aiGo'), stop = $('aiStop');
+    go.disabled = true; stop.hidden = false;
+    const t0 = performance.now();
+    timer = setInterval(() => setStatus('Claude가 채널별로 다시 쓰는 중… ' + ((performance.now() - t0) / 1000).toFixed(0) + '초'), 500);
+    setStatus('Claude가 채널별로 다시 쓰는 중…');
+    try {
+      const out = await sample.json(buildPrompt(m), { modelTier: 'quick', signal: ctl.signal });
+      if (!out || typeof out !== 'object') throw { code: 'invalid_json' };
+      aiOut = {}; KEYS.forEach(k => { if (typeof out[k] === 'string') aiOut[k] = out[k].replace(/\\n/g, '\n'); });
+      clearInterval(timer);
+      setStatus('다시 쓰기 끝: ' + ((performance.now() - t0) / 1000).toFixed(1) + '초. 노란 표시가 바뀐 곳이에요. 발행 전에 사람이 확인해요.');
+      render();
+    } catch (e) {
+      clearInterval(timer);
+      if (e && e.code === 'cancelled') setStatus('멈췄어요. 문장 틀 버전을 그대로 보여 드려요.');
+      else {
+        setStatus(ERR[e && e.code] || '잠깐 연결이 끊겼어요. 한 번 더 눌러 주세요.', true);
+        if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled')) go.hidden = true;
+      }
+    } finally {
+      go.disabled = !sample; stop.hidden = true; ctl = null;
+    }
+  });
+
+  render();
+})();
+</script>

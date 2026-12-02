@@ -100,6 +100,20 @@
 
 </td>
 </tr>
+<tr>
+<td colspan="2" valign="top">
+
+<a href="07_onesheet/"><img src="07_onesheet/design.png" alt="원시트 설계도: 입력, 처리, 출력"></a>
+
+### 📝 원시트: 영화 개봉 마케팅 소재 일괄 생성·수정 지원
+`AI 에이전트` `B2B 기획` `MVP`
+
+배급사 마케터의 카피 수정 반복을 **메시지 1장**과 AI 에이전트로 줄입니다. 실제 관람작 3편으로 측정해 블로그+카드뉴스 한 편 약 **13~14분**, 한 단어 수정을 전 채널에 반영하는 데 **33초**.
+
+**[▶ 원시트 보기](07_onesheet/)**
+
+</td>
+</tr>
 </table>
 
 <br>
@@ -300,6 +314,7 @@ flowchart LR
  ┣ 📂 04_instagram-cardnews               📱 인스타그램 영화 카드뉴스 템플릿
  ┣ 📂 05_onwooju-studio                   🌌 온우주 에이전트 스튜디오
  ┣ 📂 06_tictoccroc-competitor-research   🐊 째깍원정대 돌봄 서비스 경쟁사 조사
+ ┣ 📂 07_onesheet                         📝 원시트: 영화 개봉 마케팅 소재 일괄 생성·수정 지원
  ┗ 📂 assets                              🖼️ README 미리보기 이미지
 ```
 
