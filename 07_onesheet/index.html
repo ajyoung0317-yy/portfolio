@@ -1,10 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
 <meta charset="utf-8">
-<title>원시트 데모</title>
+<title>원시트 케이스 스터디</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Gowun+Dodum&family=Inter+Tight:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@700;800;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* 레이아웃: 왼쪽 메시지 1장(편집), 오른쪽 채널 소재 7칸. 고친 곳은 형광 표시. 색·글꼴은 원시트 다른 페이지와 같은 토큰 */
-:root {
+
+:root { --navh: 52px; color-scheme: light; }
+html { background: #F4EEE0; scroll-padding-top: calc(var(--navh) + 64px); }
+body { margin: 0; background: #F4EEE0; color: #22264A; font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.appbar { position: sticky; top: 0; z-index: 60; height: var(--navh); background: #F4EEE0; border-bottom: 2px dotted #0078BF; display: flex; align-items: center; gap: 6px; padding: 0 max(16px, calc((100vw - 1040px) / 2)); overflow-x: auto; scrollbar-width: none; }
+.appbar::-webkit-scrollbar { display: none; }
+.appbar .mark { flex: none; font: 800 15px "Inter Tight", "Noto Sans KR", sans-serif; letter-spacing: -.01em; color: #0078BF; margin-right: 10px; }
+.appbar .mark span { color: #FF48B0; }
+.appbar button.view { flex: none; font: 700 14.5px "Noto Sans KR", sans-serif; color: #5E6080; background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 12px 10px 9px; cursor: pointer; }
+.appbar button.view[aria-selected="true"] { color: #22264A; border-bottom-color: #FF48B0; }
+.appbar button.view:hover, .appbar button.view:focus-visible { color: #22264A; outline: none; border-bottom-color: #0078BF; }
+.appbar .sp { flex: 1 0 12px; }
+.appbar .ext { flex: none; font-size: 12.5px; color: #5E6080; text-decoration: none; padding: 4px 6px; white-space: nowrap; }
+.appbar .ext span { margin-left: 2px; font-size: 11px; }
+.appbar .ext:hover, .appbar .ext:focus-visible { color: #22264A; outline: none; text-decoration: underline; }
+.view-pane[hidden] { display: none !important; }
+@media (max-width: 600px) { .appbar .mark { display: none; } .appbar button.view { padding-inline: 8px; font-size: 14px; } .appbar { gap: 2px; } }
+@media (prefers-reduced-motion: no-preference) { .view-pane.in { animation: vp-in .28s cubic-bezier(.2,.7,.2,1) both; } }
+@keyframes vp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* 위 메뉴 높이만큼 따라 붙는 것들 내리기 */
+#v-case .tabs { top: calc(var(--navh) + env(safe-area-inset-top, 0px)) !important; }
+#v-demo .sheet { top: calc(var(--navh) + 12px) !important; }
+#v-demo .tabs, #v-demo .bar { top: var(--navh) !important; }
+#v-case .bill { margin-top: 8px; }
+
+/* ===== 케이스 스터디 ===== */
+#v-case {
+  --paper: #F4EEE0; --card: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #C9C3D6;
+  --blue: #0078BF; --pink: #FF48B0; --pink-ink: #D6248A;
+  --f-latin: "Inter Tight", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
+  --f-num: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-hand: "Gowun Dodum", "Noto Sans KR", sans-serif;
+  --f-kr: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-case * { box-sizing: border-box; min-width: 0; }
+#v-case { background: var(--paper); scroll-padding-top: 96px; }
+#v-case { background: var(--paper); color: var(--ink); font-family: var(--f-kr); font-size: 16px; line-height: 1.75; word-break: keep-all; margin: 0; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+#v-case::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-case a { color: inherit; }
+#v-case .pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#v-case .wrap { max-width: 1040px; margin: 0 auto; }
+#v-case .lab { font-family: var(--f-latin); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+#v-case .mb { mix-blend-mode: multiply; }
+#v-case .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px 14px; border-bottom: 2px dotted var(--blue); }
+#v-case .head .mark { font-family: var(--f-latin); font-weight: 800; font-size: 15px; letter-spacing: -.01em; color: var(--blue); }
+#v-case .head .mark span { color: var(--pink); }
+#v-case .sitenav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 16px; font-size: 13px; }
+#v-case .sitenav .brand { display: none; }
+#v-case .sitenav a { text-decoration: none; color: var(--muted); padding: 2px 0; border-bottom: 2px solid transparent; }
+#v-case .sitenav a:hover, #v-case .sitenav a:focus-visible { color: var(--ink); outline: none; border-color: var(--blue); }
+#v-case .sitenav a[aria-current="page"] { color: var(--ink); border-color: var(--pink); font-weight: 700; }
+#v-case .bill { position: relative; margin-top: 30px; padding: 30px 0 8px; display: grid; gap: 22px; }
+#v-case .bill .kicker { font-family: var(--f-hand); font-size: 15px; color: var(--blue); letter-spacing: 0; text-transform: none; font-weight: 400; }
+#v-case .bill h1 { position: relative; margin: 0; font-family: var(--f-num); font-weight: 400; font-size: clamp(46px, 9vw, 112px); line-height: .98; letter-spacing: -.01em; }
+#v-case .bill h1 span { display: block; mix-blend-mode: multiply; }
+#v-case .bill h1 .p { color: var(--pink); }
+#v-case .bill h1 .k { position: absolute; inset: 0; color: var(--blue); transform: translate(2.5px, 2px); }
+#v-case .bill h1 .k em { color: transparent; }
+#v-case .bill h1 em { font-style: normal; }
+#v-case .stamp { position: absolute; right: 4%; top: 64px; width: 128px; height: 128px; border-radius: 50%; border: 4px solid var(--pink); color: var(--pink); display: grid; place-items: center; text-align: center; font: 800 14px/1.3 var(--f-kr); mix-blend-mode: multiply; transform: rotate(-14deg); }
+#v-case .stamp::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px dashed var(--pink); }
+#v-case .stamp b { display: block; font-family: var(--f-num); font-weight: 400; font-size: 30px; line-height: 1; margin-top: 2px; }
+#v-case .bill .lede { margin: 0; max-width: 60ch; font-size: 17.5px; color: var(--ink); }
+#v-case .bill .lede b { color: var(--blue); }
+#v-case .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px dotted var(--blue); border-bottom: 2px dotted var(--blue); }
+#v-case .fields div { padding: 10px 14px 10px 0; }
+#v-case .fields div + div { padding-left: 14px; border-left: 2px dotted var(--blue); }
+#v-case .fields span { display: block; font-family: var(--f-hand); font-size: 13px; color: var(--blue); }
+#v-case .fields b { display: block; font-weight: 500; font-size: 14.5px; margin-top: 2px; }
+@media (max-width: 720px) {
+#v-case .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#v-case .fields div:nth-child(3) { padding-left: 0; border-left: 0; }
+#v-case .fields div:nth-child(-n+2) { border-bottom: 2px dotted var(--blue); }
+#v-case .stamp { position: relative; width: 92px; height: 92px; top: auto; right: auto; justify-self: end; margin: -10px 4px -14px 0; font-size: 11px; }
+#v-case .stamp b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+#v-case .bill h1 .k { animation: reg 5s ease-in-out infinite; }
+#v-case .stamp { animation: thunk .55s cubic-bezier(.2,1.6,.4,1) .5s both; }
+}
+@keyframes reg { 0%, 100% { transform: translate(2.5px, 2px); } 50% { transform: translate(-1px, 2.5px); } }
+@keyframes thunk { 0% { opacity: 0; transform: rotate(-24deg) scale(1.9); } 60% { opacity: 1; transform: rotate(-12deg) scale(.94); } 100% { opacity: 1; transform: rotate(-14deg) scale(1); } }
+#v-case .tickets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 26px; border-top: 2px dashed var(--blue); position: relative; }
+#v-case .tickets::before { content: "여기를 뜯어 가져가세요"; position: absolute; top: -12px; left: 0; background: var(--paper); padding-right: 10px; font: 12.5px var(--f-hand); color: var(--blue); }
+#v-case .ticket { position: relative; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; border-right: 2px dotted var(--blue); background: transparent; transform-origin: 50% 0; }
+#v-case .ticket:last-child { border-right: 0; }
+#v-case .ticket .adm { font-family: var(--f-hand); font-size: 13px; color: var(--muted); }
+#v-case .ticket b { font-family: var(--f-num); font-weight: 400; font-size: 54px; line-height: 1; color: var(--blue); text-shadow: 3px 2px 0 rgba(255,72,176,.85); font-variant-numeric: tabular-nums; }
+#v-case .ticket b small { font-size: 22px; margin-left: 3px; }
+#v-case .ticket p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+#v-case .ticket { transition: transform .25s ease; }
+#v-case .ticket:hover { transform: rotate(-2deg) translateY(3px); }
+}
+@media (max-width: 720px) {
+#v-case .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#v-case .ticket:nth-child(2) { border-right: 0; }
+#v-case .ticket:nth-child(-n+2) { border-bottom: 2px dotted var(--blue); }
+#v-case .ticket b { font-size: 42px; }
+}
+#v-case .tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); margin-top: 40px; padding-top: 10px; }
+#v-case::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+#v-case .tabs .scr { display: none; }
+#v-case .tabs nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 3px solid var(--blue); }
+#v-case .tabs nav::-webkit-scrollbar { display: none; }
+#v-case .tabs a { flex: none; text-decoration: none; display: flex; align-items: baseline; gap: 6px; padding: 8px 14px 6px; border-radius: 8px 8px 0 0; color: var(--ink); background: #E9E2F0; border: 2px solid transparent; border-bottom: 0; }
+#v-case .tabs .seat { font: 400 15px/1 var(--f-num); font-style: normal; color: var(--blue); }
+#v-case .tabs b { font-size: 14px; font-weight: 500; white-space: nowrap; }
+#v-case .tabs a.seen .seat { color: var(--pink-ink); }
+#v-case .tabs a.on { background: var(--blue); color: var(--paper); }
+#v-case .tabs a.on .seat { color: #FFC2E4; }
+#v-case .tabs a.on b { font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+#v-case .tabs a { transition: transform .2s ease, background .2s; }
+#v-case .tabs a:hover { transform: translateY(-3px); }
+}
+#v-case .tabs a:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+#v-case main { display: flex; flex-direction: column; }
+#v-case .ch { padding-block: 52px 20px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 32px; border-bottom: 2px dotted var(--line); }
+#v-case .ch:last-of-type { border-bottom: 0; }
+#v-case .no { font-family: "Anton", var(--f-num); font-weight: 400; font-size: 108px; line-height: .86; letter-spacing: -.01em; color: transparent; -webkit-text-stroke: 2px var(--blue); text-shadow: 4px 3px 0 rgba(255,72,176,.4); mix-blend-mode: multiply; }
+#v-case .no small { -webkit-text-stroke: 0; text-shadow: none; display: block; font-family: var(--f-hand); font-size: 14px; letter-spacing: 0; color: var(--blue); margin-top: 14px; text-transform: none; }
+#v-case .body { display: flex; flex-direction: column; gap: 16px; }
+#v-case .body h2 { margin: 0; font-family: var(--f-kr); font-weight: 800; font-size: clamp(25px, 3.4vw, 36px); line-height: 1.25; letter-spacing: -.035em; text-wrap: balance; }
+#v-case .body p { margin: 0; max-width: 64ch; }
+#v-case .body p b { background: linear-gradient(transparent 62%, rgba(255,72,176,.22) 62%); }
+@media (max-width: 720px) {
+#v-case .ch { grid-template-columns: minmax(0, 1fr); }
+#v-case .no { font-size: 76px; }
+}
+#v-case .quote { font-family: var(--f-hand); font-size: clamp(24px, 3.2vw, 34px); line-height: 1.4; color: var(--blue); padding-left: 0; }
+#v-case .quote::before { content: ""; display: block; width: 46px; height: 6px; background: var(--pink); margin-bottom: 10px; mix-blend-mode: multiply; }
+#v-case .hmw { background: var(--blue); color: var(--paper); border-radius: 4px; padding: 18px 22px; font-weight: 500; font-size: 17px; box-shadow: 5px 5px 0 rgba(255,72,176,.55); }
+#v-case .note { font-size: 13.5px; color: var(--muted); }
+#v-case figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+#v-case .frame { background: var(--card); border: 2px dotted var(--blue); border-radius: 4px; padding: 10px; }
+#v-case .frame img { display: block; width: 100%; height: auto; border-radius: 2px; }
+#v-case figcaption { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; }
+#v-case figcaption::before { content: attr(data-fig); font-family: var(--f-num); font-weight: 400; font-size: 13px; color: var(--blue); white-space: nowrap; }
+#v-case .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 720px) {
+#v-case .pair { grid-template-columns: minmax(0, 1fr); }
+}
+#v-case .log { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--blue); }
+#v-case .log li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 20px; padding: 13px 0; border-bottom: 2px dotted var(--line); }
+#v-case .log .t { font-family: var(--f-latin); font-size: 13px; font-weight: 600; color: var(--blue); font-variant-numeric: tabular-nums; }
+#v-case .log li.bad .t { color: var(--pink-ink); }
+#v-case .log li.bad .t::after { content: "고침"; margin-left: 8px; font: 700 10.5px var(--f-kr); border: 1.5px solid var(--pink); color: var(--pink-ink); border-radius: 99px; padding: 1px 7px; vertical-align: 2px; display: inline-block; transform: rotate(-6deg); }
+#v-case .log p { font-size: 15px; line-height: 1.65; }
+@media (max-width: 640px) {
+#v-case .log li { grid-template-columns: minmax(0, 1fr); }
+}
+#v-case .fix { display: grid; border-top: 3px solid var(--blue); }
+#v-case .fix div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 20px; padding: 13px 0; border-bottom: 2px dotted var(--line); }
+#v-case .fix .k { font-weight: 700; font-size: 14px; color: var(--blue); }
+#v-case .fix .k.ok { color: var(--blue); }
+#v-case .fix p { font-size: 15px; }
+@media (max-width: 520px) {
+#v-case .fix div { grid-template-columns: minmax(0, 1fr); }
+}
+#v-case .learn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 3px solid var(--blue); }
+#v-case .learn div { padding: 16px 20px 18px 0; display: flex; flex-direction: column; gap: 6px; border-bottom: 2px dotted var(--line); }
+#v-case .learn div:nth-child(even) { padding-left: 20px; border-left: 2px dotted var(--line); }
+#v-case .learn h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; color: var(--blue); }
+#v-case .learn p { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 720px) {
+#v-case .learn { grid-template-columns: minmax(0, 1fr); }
+#v-case .learn div:nth-child(even) { padding-left: 0; border-left: 0; }
+}
+#v-case ul.next { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+#v-case ul.next li::marker { color: var(--pink); }
+#v-case .credits { background: var(--blue); color: var(--paper); margin-top: 56px; padding-block: 48px 56px; }
+#v-case .credits .end { font-family: var(--f-num); font-weight: 400; font-size: 72px; line-height: 1; }
+#v-case .credits .end span { color: var(--pink); }
+#v-case .credits dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin: 30px 0 0; }
+#v-case .credits dl > div { border-top: 2px dotted rgba(244,238,224,.5); padding-top: 10px; }
+#v-case .credits dt { font-family: var(--f-latin); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: #BFE0F5; }
+#v-case .credits dd { margin: 4px 0 0; }
+#v-case .credits dd a { text-decoration: none; }
+#v-case .credits dd a:hover, #v-case .credits dd a:focus-visible { color: #FFC2E4; outline: none; }
+#v-case .credits .fine { font-size: 12px; color: #CFE6F6; margin: 30px 0 0; max-width: 72ch; }
+@media (max-width: 640px) {
+#v-case .credits dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#v-case .exit { position: fixed; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 6; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: rgba(244,238,224,.92); color: var(--pink-ink); border: 2.5px solid var(--pink); font: 800 11.5px/1.2 var(--f-kr); text-decoration: none; transform: rotate(-12deg) scale(.6); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s cubic-bezier(.2,1.6,.4,1); }
+#v-case .exit.show { opacity: 1; transform: rotate(-12deg); pointer-events: auto; }
+#v-case .exit:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+#v-case { word-break: keep-all; overflow-wrap: break-word; }
+#v-case p, #v-case li, #v-case dd, #v-case td, #v-case th, #v-case figcaption { text-wrap: pretty; }
+#v-case .glance { margin-top: 34px; border: 2px solid var(--blue); border-radius: 4px; background: var(--card); box-shadow: 5px 5px 0 rgba(255,72,176,.35); }
+#v-case .glance h2 { margin: 0; padding: 12px 18px; background: var(--blue); color: var(--paper); font-size: 15px; font-weight: 700; letter-spacing: -.01em; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#v-case .glance h2 span { font: 400 13px var(--f-hand); color: #CFE6F6; }
+#v-case .glance ol { list-style: none; margin: 0; padding: 0; }
+#v-case .glance li { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 4px 18px; align-items: baseline; padding: 11px 18px; border-top: 2px dotted var(--line); }
+#v-case .glance li:first-child { border-top: 0; }
+#v-case .glance .k { font-weight: 700; font-size: 14.5px; color: var(--blue); white-space: nowrap; }
+#v-case .glance .k i { font: 400 15px var(--f-num); font-style: normal; color: var(--pink-ink); margin-right: 8px; }
+#v-case .glance p { margin: 0; font-size: 15px; line-height: 1.6; }
+#v-case .glance a { font-size: 12.5px; color: var(--muted); text-decoration: none; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+#v-case .glance a:hover, #v-case .glance a:focus-visible { color: var(--ink); border-color: var(--pink); outline: none; }
+@media (max-width: 720px) {
+#v-case .glance li { grid-template-columns: minmax(0, 1fr); }
+}
+#v-case .part { margin-top: 56px; padding: 16px 0 14px; border-top: 6px solid var(--blue); border-bottom: 2px dotted var(--blue); display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 32px; align-items: baseline; }
+#v-case .part .pl { font: 400 15px var(--f-num); color: var(--pink-ink); letter-spacing: .04em; }
+#v-case .part .pl b { display: block; font-size: 30px; line-height: 1.1; color: var(--blue); font-weight: 400; }
+#v-case .part p { margin: 0; font-size: 15.5px; color: var(--muted); max-width: 64ch; }
+#v-case .part + .ch { padding-top: 34px; }
+@media (max-width: 720px) {
+#v-case .part { grid-template-columns: minmax(0, 1fr); }
+}
+#v-case .tabs .pt { flex: none; align-self: center; font: 400 13px var(--f-num); color: var(--pink-ink); padding: 0 2px 0 10px; }
+#v-case .tabs .pt:first-child { padding-left: 2px; }
+#v-case ul.limits { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+#v-case ul.limits li::marker { color: var(--blue); }
+#v-case .body h3.sm { margin: 8px 0 0; font-size: 17px; font-weight: 700; color: var(--blue); letter-spacing: -.02em; }
+#v-case .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 3px solid var(--blue); }
+#v-case .split > div { padding: 14px 20px 16px 0; }
+#v-case .split > div + div { padding-left: 20px; border-left: 2px dotted var(--line); }
+#v-case .split h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--blue); }
+#v-case .split ul { margin: 0; padding-left: 1.1em; display: grid; gap: 5px; font-size: 14.5px; }
+@media (max-width: 640px) {
+#v-case .split { grid-template-columns: minmax(0, 1fr); }
+#v-case .split > div + div { padding-left: 0; border-left: 0; border-top: 2px dotted var(--line); }
+}
+/* ===== 데모 ===== */
+#v-demo {
   --bg: #F2F3F6; --panel: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D9DCE4;
   --accent: #3046C9; --accent-soft: #E4E8FB; --on-accent: #FFFFFF; --mark: #FFE27A; --mark-ink: #15171E;
   --warn: #C2412D; --warn-soft: #FBE6E1; --ok: #1F7A55;
@@ -14,115 +248,841 @@
   --card: "Noto Sans KR", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111319; --panel: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
-  --accent: #8A9BFF; --accent-soft: #232A4D; --on-accent: #111319; --mark: #6B5310; --mark-ink: #FFF4D0;
-  --warn: #FF8B74; --warn-soft: #3A211C; --ok: #6FD3A6; color-scheme: dark } }
-:root[data-theme="dark"] {
+@media (prefers-color-scheme: dark) {
+#v-demo:not([data-theme="light"]) {
   --bg: #111319; --panel: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
   --accent: #8A9BFF; --accent-soft: #232A4D; --on-accent: #111319; --mark: #6B5310; --mark-ink: #FFF4D0;
   --warn: #FF8B74; --warn-soft: #3A211C; --ok: #6FD3A6; color-scheme: dark }
-* { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; word-break: keep-all; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-header { display: grid; gap: 6px; margin-bottom: 22px; }
-.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
-h1 { font: 400 clamp(26px, 3.6vw, 38px)/1.2 var(--headline); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
-.lede { color: var(--muted); max-width: 66ch; margin: 0; }
-.grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
-@media (max-width: 860px) { .sheet { position: static; } }
-.sheet h2, .outs h2 { font: 700 17px/1.3 var(--display); margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.sheet h2 small, .outs h2 small { font: 500 11px/1 var(--mono); color: var(--muted); letter-spacing: .05em; }
-label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
-input, select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; }
-input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#core { font-weight: 700; border-color: var(--accent); background: var(--accent-soft); }
-.hint { font-size: 12px; color: var(--muted); margin: 0; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.scen { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
-.scen p { margin: 0; font-size: 13px; color: var(--muted); }
-button { font: 600 14px/1.2 var(--display); border-radius: 6px; padding: 10px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-button small { display: block; font: 400 12px/1.4 var(--body); opacity: .8; margin-top: 2px; }
-.status { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
-.status b { font: 700 22px/1 var(--display); font-variant-numeric: tabular-nums; }
-.status .sep { width: 1px; align-self: stretch; background: var(--line); }
-.pill { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); }
-.pill.chg { background: var(--mark); color: var(--mark-ink); }
-.pill.bad { background: var(--warn-soft); color: var(--warn); }
-.outs { display: grid; gap: 14px; min-width: 0; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 620px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-.out { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
-.out.changed { border-color: var(--accent); }
-#o-tags { grid-column: 1 / -1; }
-.works { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.work { text-align: left; }
-.work.on { border-color: var(--accent); background: var(--accent-soft); }
-.req { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
-.log { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
-.log-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.log-head h3 { font: 700 15px/1.3 var(--display); margin: 0; }
-.log-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.log-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
-.log-list .when { font: 500 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.log-list .what { min-width: 0; overflow-wrap: anywhere; }
-.log-list .what b { font-weight: 700; }
-.log-list .what small { display: block; color: var(--muted); font-size: 12px; }
-.log-list .st { font: 500 12px/1 var(--mono); padding: 4px 8px; border-radius: 99px; background: var(--mark); color: var(--mark-ink); white-space: nowrap; }
-.log-list .st.hold { background: var(--warn-soft); color: var(--warn); }
-@media (max-width: 520px) { .log-list li { grid-template-columns: minmax(0, 1fr); } }
-.out.banned { border-color: var(--warn); }
-.out header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
-.out h3 { font: 600 13px/1.3 var(--display); margin: 0; color: var(--muted); }
-.out .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
-.out .blogtitle { font: 700 17px/1.45 var(--display); }
-mark { background: var(--mark); color: var(--mark-ink); padding: 0 2px; border-radius: 3px; }
-mark.bad { background: var(--warn-soft); color: var(--warn); text-decoration: underline wavy; }
-.vis { position: relative; overflow: hidden; border-radius: 6px; background: #000; color: #fff; }
-.vis img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.vis .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.82) 100%); }
-.vis .copy { position: absolute; left: 7%; right: 7%; bottom: 7%; display: grid; gap: 6px; }
-.vis .tag { justify-self: start; font: 800 11px/1 var(--card); padding: 4px 9px; border-radius: 99px; background: #fcd34d; color: #78350f; }
-.vis .kick { font: 700 12px/1.2 var(--card); color: #ffc861; }
-.vis .big { font: 900 clamp(17px, 2.3vw, 24px)/1.22 var(--card); letter-spacing: -.03em; }
-.vis .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: rgba(255,255,255,.55); }
-.vis mark { background: rgba(255,226,122,.9); color: #1d1b18; }
-.thumb { aspect-ratio: 1 / 1; max-width: 100%; }
-.cover { aspect-ratio: 4 / 5; max-width: 100%; }
-.cover img { object-position: 66% 30%; }
-.thumb img { object-position: 30% 50%; }
-.manual { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
-.manual h3 { font: 700 15px/1.3 var(--display); margin: 0; }
-.manual ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; color: var(--muted); }
-.manual .vs { font-size: 13px; }
-.ai { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
-.ai-head { margin: 0; font: 700 15px/1.3 var(--display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ai-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.ai-status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
-.ai-status.err { color: var(--warn); }
-.pill.ai-on { background: var(--accent-soft); color: var(--accent); }
-.out .by { font: 500 11px/1 var(--mono); color: var(--accent); }
-button:disabled { opacity: .55; cursor: wait; }
-footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
-@media (prefers-reduced-motion: no-preference) { .out { transition: border-color .25s; } }
+}
+#v-demo[data-theme="dark"] {
+  --bg: #111319; --panel: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --on-accent: #111319; --mark: #6B5310; --mark-ink: #FFF4D0;
+  --warn: #FF8B74; --warn-soft: #3A211C; --ok: #6FD3A6; color-scheme: dark }
+#v-demo * { box-sizing: border-box; }
+#v-demo { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+#v-demo .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#v-demo header { display: grid; gap: 6px; margin-bottom: 22px; }
+#v-demo .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+#v-demo h1 { font: 400 clamp(26px, 3.6vw, 38px)/1.2 var(--headline); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+#v-demo .lede { color: var(--muted); max-width: 66ch; margin: 0; }
+#v-demo .grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) {
+#v-demo .grid { grid-template-columns: minmax(0, 1fr); }
+}
+#v-demo .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 860px) {
+#v-demo .sheet { position: static; }
+}
+#v-demo .sheet h2, #v-demo .outs h2 { font: 700 17px/1.3 var(--display); margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#v-demo .sheet h2 small, #v-demo .outs h2 small { font: 500 11px/1 var(--mono); color: var(--muted); letter-spacing: .05em; }
+#v-demo label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+#v-demo input, #v-demo select, #v-demo textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; }
+#v-demo input:focus, #v-demo select:focus, #v-demo textarea:focus, #v-demo button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#v-demo #core { font-weight: 700; border-color: var(--accent); background: var(--accent-soft); }
+#v-demo .hint { font-size: 12px; color: var(--muted); margin: 0; }
+#v-demo .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#v-demo .scen { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+#v-demo .scen p { margin: 0; font-size: 13px; color: var(--muted); }
+#v-demo button { font: 600 14px/1.2 var(--display); border-radius: 6px; padding: 10px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: left; }
+#v-demo button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#v-demo button small { display: block; font: 400 12px/1.4 var(--body); opacity: .8; margin-top: 2px; }
+#v-demo .status { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+#v-demo .status b { font: 700 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+#v-demo .status .sep { width: 1px; align-self: stretch; background: var(--line); }
+#v-demo .pill { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); }
+#v-demo .pill.chg { background: var(--mark); color: var(--mark-ink); }
+#v-demo .pill.bad { background: var(--warn-soft); color: var(--warn); }
+#v-demo .outs { display: grid; gap: 14px; min-width: 0; }
+#v-demo .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) {
+#v-demo .cards { grid-template-columns: minmax(0, 1fr); }
+}
+#v-demo .out { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+#v-demo .out.changed { border-color: var(--accent); }
+#v-demo #o-tags { grid-column: 1 / -1; }
+#v-demo .works { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#v-demo .work { text-align: left; }
+#v-demo .work.on { border-color: var(--accent); background: var(--accent-soft); }
+#v-demo .req { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+#v-demo .log { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+#v-demo .log-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+#v-demo .log-head h3 { font: 700 15px/1.3 var(--display); margin: 0; }
+#v-demo .log-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+#v-demo .log-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+#v-demo .log-list .when { font: 500 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+#v-demo .log-list .what { min-width: 0; overflow-wrap: anywhere; }
+#v-demo .log-list .what b { font-weight: 700; }
+#v-demo .log-list .what small { display: block; color: var(--muted); font-size: 12px; }
+#v-demo .log-list .st { font: 500 12px/1 var(--mono); padding: 4px 8px; border-radius: 99px; background: var(--mark); color: var(--mark-ink); white-space: nowrap; }
+#v-demo .log-list .st.hold { background: var(--warn-soft); color: var(--warn); }
+@media (max-width: 520px) {
+#v-demo .log-list li { grid-template-columns: minmax(0, 1fr); }
+}
+#v-demo .out.banned { border-color: var(--warn); }
+#v-demo .out header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+#v-demo .out h3 { font: 600 13px/1.3 var(--display); margin: 0; color: var(--muted); }
+#v-demo .out .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+#v-demo .out .blogtitle { font: 700 17px/1.45 var(--display); }
+#v-demo mark { background: var(--mark); color: var(--mark-ink); padding: 0 2px; border-radius: 3px; }
+#v-demo mark.bad { background: var(--warn-soft); color: var(--warn); text-decoration: underline wavy; }
+#v-demo .vis { position: relative; overflow: hidden; border-radius: 6px; background: #000; color: #fff; }
+#v-demo .vis img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#v-demo .vis .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.82) 100%); }
+#v-demo .vis .copy { position: absolute; left: 7%; right: 7%; bottom: 7%; display: grid; gap: 6px; }
+#v-demo .vis .tag { justify-self: start; font: 800 11px/1 var(--card); padding: 4px 9px; border-radius: 99px; background: #fcd34d; color: #78350f; }
+#v-demo .vis .kick { font: 700 12px/1.2 var(--card); color: #ffc861; }
+#v-demo .vis .big { font: 900 clamp(17px, 2.3vw, 24px)/1.22 var(--card); letter-spacing: -.03em; }
+#v-demo .vis .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: rgba(255,255,255,.55); }
+#v-demo .vis mark { background: rgba(255,226,122,.9); color: #1d1b18; }
+#v-demo .thumb { aspect-ratio: 1 / 1; max-width: 100%; }
+#v-demo .cover { aspect-ratio: 4 / 5; max-width: 100%; }
+#v-demo .cover img { object-position: 66% 30%; }
+#v-demo .thumb img { object-position: 30% 50%; }
+#v-demo .manual { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+#v-demo .manual h3 { font: 700 15px/1.3 var(--display); margin: 0; }
+#v-demo .manual ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; color: var(--muted); }
+#v-demo .manual .vs { font-size: 13px; }
+#v-demo .ai { display: grid; gap: 8px; border-top: 1px dashed var(--line); padding-top: 14px; }
+#v-demo .ai-head { margin: 0; font: 700 15px/1.3 var(--display); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#v-demo .ai-row { display: flex; gap: 8px; flex-wrap: wrap; }
+#v-demo .ai-status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+#v-demo .ai-status.err { color: var(--warn); }
+#v-demo .pill.ai-on { background: var(--accent-soft); color: var(--accent); }
+#v-demo .out .by { font: 500 11px/1 var(--mono); color: var(--accent); }
+#v-demo button:disabled { opacity: .55; cursor: wait; }
+#v-demo footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+#v-demo .out { transition: border-color .25s; }
+}
+#v-demo .sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+#v-demo .sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; letter-spacing: -.01em; }
+#v-demo .sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
+#v-demo .sitenav a:hover, #v-demo .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
+#v-demo .sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+#v-demo, #v-demo:not([data-theme="light"]), #v-demo[data-theme="dark"] {
+  --bg: #F4EEE0; --surface: #FBF8F1; --panel: #FBF8F1; --zone: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #D4CDDA;
+  --accent: #0078BF; --accent-soft: #DDEBF6; --on-accent: #FFFFFF;
+  --pain: #C21E7C; --pain-soft: #FCE3F0; --warn: #C21E7C; --warn-soft: #FCE3F0; --ok: #0B6A86; --ok-soft: #DCEEF3;
+  --riso-blue: #0078BF; --riso-pink: #FF48B0;
+  --f-display: "Black Han Sans", "Noto Sans KR", sans-serif; --f-title: "Black Han Sans", "Noto Sans KR", sans-serif; --headline: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-demo, #v-demo { background: var(--bg); }
+#v-demo { color: var(--ink); }
+#v-demo::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-demo h1 { color: var(--ink); text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-demo .sitenav { border-bottom: 2px dotted var(--riso-blue); margin-bottom: 14px; }
+#v-demo .sitenav .brand { color: var(--riso-blue); }
+#v-demo .sitenav a { border-radius: 0; padding: 4px 6px; border-bottom: 2px solid transparent; }
+#v-demo .sitenav a:hover, #v-demo .sitenav a:focus-visible { background: transparent; color: var(--ink); border-bottom-color: var(--riso-blue); outline: none; }
+#v-demo .sitenav a[aria-current="page"] { background: transparent; color: var(--ink); font-weight: 700; border-bottom-color: var(--riso-pink); }
+#v-demo { word-break: keep-all; overflow-wrap: break-word; }
+#v-demo p, #v-demo li, #v-demo dd, #v-demo td, #v-demo th, #v-demo figcaption { text-wrap: pretty; }
+#v-demo { background: #F4EEE0; }
+@keyframes os-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes os-in { from { opacity: 0; transform: translateY(10px); } }
+#v-demo { --navh: 46px; }
+#v-demo { scroll-padding-top: calc(var(--navh) + 16px); }
+#v-demo .tabs, #v-demo .bar { top: calc(var(--navh) + env(safe-area-inset-top, 0px)); }
+#v-demo .sheet { top: calc(var(--navh) + 12px); }
+#v-demo .seg { scroll-margin-top: calc(120px + var(--navh)); }
+#v-demo { margin: 0; padding-top: 0; padding-left: 8px; padding-right: 8px; }
+#v-demo .poster { width: min(100%, 230px); justify-self: center; aspect-ratio: 2 / 3; border-radius: 6px; padding: 14px 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; text-align: center; color: #fff; background: linear-gradient(165deg, #22264A 0%, #0b3f66 100%); }
+#v-demo .poster .p-top { min-height: 2.9em; display: grid; place-items: center; font: 700 11px/1.35 var(--body); color: #ffd77a; border-block: 1px solid rgba(255,215,122,.55); padding: 4px 2px; }
+#v-demo .poster .p-copy { align-self: center; font: 400 clamp(19px, 2.2vw, 24px)/1.28 var(--headline); white-space: pre-line; }
+#v-demo .poster .p-bottom { font: 700 13px/1.45 var(--body); white-space: pre-line; }
+#v-demo .poster mark, #v-demo .endcard mark { background: rgba(255,226,122,.92); color: #1d1b18; }
+#v-demo .endcard { background: #000; color: #fff; border-radius: 6px; padding: 18px 14px; text-align: center; font: 600 15px/1.55 var(--body); min-height: 170px; display: block; padding-top: 26px; }
+#v-demo #s3 .t { display: block; }
+#v-demo .vend { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+#v-demo .vend-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 620px) {
+#v-demo .vend-list { grid-template-columns: minmax(0, 1fr); }
+}
+#v-demo .vreq { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--bg); padding: 10px 12px; display: grid; gap: 6px; min-width: 0; }
+#v-demo .vreq.hold { border-left-color: var(--warn); }
+#v-demo .vreq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+#v-demo .vreq-head b { font-size: 14px; }
+#v-demo .vreq-head small { color: var(--muted); font-size: 12px; }
+#v-demo .vreq pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.55 var(--body); color: var(--ink); max-height: 180px; overflow: auto; }
+#v-demo .vreq button { justify-self: start; padding: 6px 10px; font-size: 12.5px; }
+/* ===== 퍼소나·여정 ===== */
+#v-persona {
+  --bg: #F2F3F6; --surface: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D9DCE4;
+  --accent: #3046C9; --accent-soft: #E4E8FB;
+  --pain: #C2412D; --pain-soft: #FBE6E1;
+  --ok: #1F7A55; --ok-soft: #DFF2E9;
+  --f-display: "Black Han Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+#v-persona:not([data-theme="light"]) {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A;
+  color-scheme: dark; }
+}
+#v-persona[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A;
+  color-scheme: dark; }
+#v-persona { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+#v-persona .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
+#v-persona h1, #v-persona h2 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+#v-persona h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+#v-persona h2 { font-size: 1.5rem; }
+#v-persona h3 { font-size: 0.95rem; margin: 0; font-weight: 700; }
+#v-persona p { margin: 0; }
+#v-persona ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+#v-persona .eyebrow { font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+#v-persona .lede { color: var(--muted); max-width: 62ch; }
+#v-persona .pill { display: inline-block; font-size: 0.75rem; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+#v-persona .pill.pain { background: var(--pain-soft); color: var(--pain); }
+#v-persona .pill.ok { background: var(--ok-soft); color: var(--ok); }
+#v-persona header { display: flex; flex-direction: column; gap: 12px; }
+#v-persona section { display: flex; flex-direction: column; gap: 16px; }
+#v-persona .sec-head { display: flex; flex-direction: column; gap: 4px; }
+#v-persona .persona { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: grid; grid-template-columns: 280px 1fr; overflow: hidden; }
+#v-persona .profile { background: var(--accent-soft); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+#v-persona .ticket { font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); border: 1px dashed var(--accent); border-radius: 6px; padding: 6px 10px; align-self: flex-start; }
+#v-persona .name { font-family: var(--f-display); font-size: 2rem; line-height: 1.1; }
+#v-persona .role { color: var(--muted); font-size: 0.9rem; }
+#v-persona dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 0.88rem; }
+#v-persona dt { color: var(--muted); }
+#v-persona dd { margin: 0; }
+#v-persona .persona-body { padding: 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+#v-persona .quote { font-size: 1.25rem; font-weight: 700; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 14px; }
+#v-persona .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+#v-persona .cols2 > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#v-persona .jtbd { background: var(--bg); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+#v-persona .evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#v-persona .ev { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#v-persona .blank { font-family: var(--f-mono); color: var(--pain); }
+#v-persona a { color: var(--accent); }
+#v-persona .checkhyp { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+#v-persona .hrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; }
+#v-persona .hrow .pill { justify-self: start; }
+#v-persona .hrow small { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+#v-persona .scroller { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+#v-persona .map { display: grid; grid-template-columns: 84px repeat(7, minmax(0, 1fr)); font-size: 0.84rem; line-height: 1.55; }
+#v-persona .map > div { padding: 12px 11px; min-width: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+#v-persona .map > .rl { border-left: 0; font-weight: 700; color: var(--muted); font-size: 0.8rem; background: var(--bg); }
+#v-persona .map > .hd { border-top: 0; display: flex; flex-direction: column; gap: 4px; }
+#v-persona .map > .hd.rl { border-top: 0; }
+#v-persona .dday { font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+#v-persona .stage { font-weight: 700; font-size: 0.95rem; }
+#v-persona .say { color: var(--muted); font-style: normal; }
+#v-persona .curve { grid-column: 2 / span 7; position: relative; height: 150px; padding: 0 !important; }
+#v-persona .curve svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#v-persona .dot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#v-persona .dot i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); display: block; }
+#v-persona .dot.low i { background: var(--pain); width: 16px; height: 16px; }
+#v-persona .dot span { font-size: 0.72rem; white-space: nowrap; color: var(--muted); }
+#v-persona .dot.low span { color: var(--pain); font-weight: 700; }
+#v-persona .pain-cell { background: var(--pain-soft); }
+#v-persona .opp { display: flex; flex-direction: column; gap: 6px; }
+#v-persona .moment { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--pain); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+#v-persona .moment p { max-width: 68ch; }
+#v-persona .time { font-family: var(--f-mono); color: var(--pain); font-size: 0.8rem; }
+#v-persona .mvp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+#v-persona .mod { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#v-persona .mod small { color: var(--muted); font-size: 0.8rem; }
+#v-persona .todo li { list-style: none; position: relative; }
+#v-persona .todo { padding-left: 0; }
+#v-persona .todo li::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--muted); border-radius: 3px; margin-right: 10px; vertical-align: -1px; }
+#v-persona .problem { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+#v-persona .statement { font-size: 1.15rem; font-weight: 700; line-height: 1.6; max-width: 62ch; }
+#v-persona .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+#v-persona .fact { background: var(--bg); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.88rem; }
+#v-persona .hmw { border-left: 3px solid var(--accent); padding-left: 14px; font-weight: 700; }
+#v-persona .oneliner { background: var(--accent-soft); border-radius: 14px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+#v-persona .oneliner .main { font-family: var(--f-display); font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.3; text-wrap: balance; }
+#v-persona .alts { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 0.9rem; }
+#v-persona .arch { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+#v-persona .arch svg { display: block; min-width: 980px; width: 100%; height: auto; font-family: var(--f-body); }
+#v-persona .arch .bx { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+#v-persona .arch .bx.core { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+#v-persona .arch .bx.rev { fill: var(--ok-soft); stroke: var(--ok); }
+#v-persona .arch .bx.hum { fill: var(--surface); stroke: var(--ink); stroke-width: 2.6; }
+#v-persona .arch .bx.pin { stroke: var(--ink); stroke-width: 2.6; }
+#v-persona .arch .ptag { fill: var(--ink); }
+#v-persona .arch .ptx { fill: var(--surface); font-size: 10.5px; font-weight: 700; }
+#v-persona .say30 { border-top: 2px solid var(--ink); padding-top: 10px; font-weight: 500; max-width: none; }
+#v-persona .say30 span { display: block; font-size: .75rem; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin-bottom: 2px; }
+#v-persona .arch .t { fill: var(--ink); font-size: 14px; font-weight: 700; }
+#v-persona .arch .s { fill: var(--muted); font-size: 11.5px; }
+#v-persona .arch .m { fill: var(--accent); font-family: var(--f-mono); font-size: 10.5px; }
+#v-persona .arch .lane { fill: var(--muted); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; }
+#v-persona .arch .ln { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+#v-persona .arch .loop { stroke: var(--pain); stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; }
+#v-persona .arch .lt { fill: var(--pain); font-size: 12px; font-weight: 700; }
+#v-persona .arch .ah { fill: var(--muted); }
+#v-persona .arch .ahp { fill: var(--pain); }
+#v-persona .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.82rem; color: var(--muted); }
+#v-persona .legend span { display: inline-flex; align-items: center; gap: 6px; }
+#v-persona .legend i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; border: 1.5px solid var(--line); background: var(--bg); }
+#v-persona .legend i.core { background: var(--accent-soft); border-color: var(--accent); }
+#v-persona .legend i.rev { background: var(--ok-soft); border-color: var(--ok); }
+#v-persona .legend i.hum { background: var(--surface); border: 2.5px solid var(--ink); }
+#v-persona .legend i.loop { border: 0; border-top: 2px dashed var(--pain); border-radius: 0; height: 0; }
+#v-persona .proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+#v-persona .pf { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#v-persona .pf .num { font-family: var(--f-display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+#v-persona .pf small { color: var(--muted); font-size: 0.82rem; }
+#v-persona .catches { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+#v-persona .catches ul { font-size: 0.9rem; }
+#v-persona .road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+#v-persona .step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#v-persona .step h3 { font-size: 1rem; }
+#v-persona .step .when { font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); }
+#v-persona .step ul { font-size: 0.86rem; padding-left: 0; }
+#v-persona .step li { list-style: none; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
+#v-persona .who { font-size: 0.68rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+#v-persona .who.me { background: var(--pain-soft); color: var(--pain); }
+#v-persona .who.ai { background: var(--accent-soft); color: var(--accent); }
+#v-persona .who.both { background: var(--ok-soft); color: var(--ok); }
+@media (max-width: 820px) {
+#v-persona .proof, #v-persona .road { grid-template-columns: 1fr; }
+#v-persona .facts { grid-template-columns: 1fr; }
+#v-persona .persona { grid-template-columns: 1fr; }
+#v-persona .cols2, #v-persona .evidence { grid-template-columns: 1fr; }
+#v-persona .mvp { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+#v-persona .mvp { grid-template-columns: 1fr; }
+}
+#v-persona .sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+#v-persona .sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; letter-spacing: -.01em; }
+#v-persona .sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
+#v-persona .sitenav a:hover, #v-persona .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
+#v-persona .sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+#v-persona, #v-persona:not([data-theme="light"]), #v-persona[data-theme="dark"] {
+  --bg: #F4EEE0; --surface: #FBF8F1; --panel: #FBF8F1; --zone: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #D4CDDA;
+  --accent: #0078BF; --accent-soft: #DDEBF6; --on-accent: #FFFFFF;
+  --pain: #C21E7C; --pain-soft: #FCE3F0; --warn: #C21E7C; --warn-soft: #FCE3F0; --ok: #0B6A86; --ok-soft: #DCEEF3;
+  --riso-blue: #0078BF; --riso-pink: #FF48B0;
+  --f-display: "Black Han Sans", "Noto Sans KR", sans-serif; --f-title: "Black Han Sans", "Noto Sans KR", sans-serif; --headline: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-persona, #v-persona { background: var(--bg); }
+#v-persona { color: var(--ink); }
+#v-persona::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-persona h1 { color: var(--ink); text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-persona .sitenav { border-bottom: 2px dotted var(--riso-blue); margin-bottom: 14px; }
+#v-persona .sitenav .brand { color: var(--riso-blue); }
+#v-persona .sitenav a { border-radius: 0; padding: 4px 6px; border-bottom: 2px solid transparent; }
+#v-persona .sitenav a:hover, #v-persona .sitenav a:focus-visible { background: transparent; color: var(--ink); border-bottom-color: var(--riso-blue); outline: none; }
+#v-persona .sitenav a[aria-current="page"] { background: transparent; color: var(--ink); font-weight: 700; border-bottom-color: var(--riso-pink); }
+#v-persona { word-break: keep-all; overflow-wrap: break-word; }
+#v-persona p, #v-persona li, #v-persona dd, #v-persona .map > div { text-wrap: pretty; }
+#v-persona .journey-wide { width: min(1320px, calc(100vw - 48px)); margin-left: 50%; transform: translateX(-50%); }
+#v-persona .journey-wide .sec-head { width: min(1080px, 100%); margin: 0 auto; }
+@media (max-width: 1000px) {
+#v-persona .journey-wide { width: auto; margin-left: 0; transform: none; }
+#v-persona .journey-wide .sec-head { width: auto; }
+#v-persona .map { min-width: 980px; }
+}
+/* ===== 발표 재료 ===== */
+#v-mat {
+  --bg: #F2F3F6; --surface: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D9DCE4;
+  --accent: #3046C9; --accent-soft: #E4E8FB; --pain: #C2412D; --pain-soft: #FBE6E1; --ok: #1F7A55; --ok-soft: #DFF2E9; --warn: #9A6A00; --warn-soft: #FFF3D1;
+  --f-display: "Black Han Sans", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+#v-mat:not([data-theme="light"]) {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A; --warn: #F2C35B; --warn-soft: #3A2F12; color-scheme: dark; }
+}
+#v-mat[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A; --warn: #F2C35B; --warn-soft: #3A2F12; color-scheme: dark; }
+#v-mat { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7; word-break: keep-all;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 36px 64px; }
+#v-mat .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+#v-mat h1, #v-mat h2 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+#v-mat h1 { font-size: clamp(1.8rem, 4.6vw, 2.6rem); line-height: 1.2; }
+#v-mat h2 { font-size: 1.5rem; }
+#v-mat h3 { margin: 0; font-size: 1.02rem; }
+#v-mat p { margin: 0; }
+#v-mat a { color: var(--accent); }
+#v-mat header, #v-mat section { display: flex; flex-direction: column; gap: 14px; }
+#v-mat .eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+#v-mat .lede { color: var(--muted); max-width: 66ch; }
+#v-mat .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--muted); }
+#v-mat .legend span b { color: var(--ink); }
+#v-mat .toc { display: flex; flex-wrap: wrap; gap: 8px; }
+#v-mat .toc a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; font-size: .88rem; color: var(--ink); }
+#v-mat .toc a b { color: var(--accent); margin-right: 6px; font-family: var(--f-display); font-weight: 400; }
+#v-mat .toc a:hover, #v-mat .toc a:focus-visible { border-color: var(--accent); outline: none; }
+#v-mat .sh { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+#v-mat .letter { font-family: var(--f-display); font-size: 1.6rem; width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--surface); flex: none; }
+#v-mat .sub { display: flex; flex-direction: column; gap: 8px; }
+#v-mat .sub > h3 { color: var(--accent); }
+#v-mat .note { font-size: .86rem; color: var(--muted); }
+#v-mat .big { font-family: var(--f-display); font-size: 1.35rem; line-height: 1.35; }
+#v-mat .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+#v-mat table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 560px; }
+#v-mat th, #v-mat td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+#v-mat th { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .82rem; white-space: nowrap; }
+#v-mat tbody tr:last-child td { border-bottom: 0; }
+#v-mat tr.hot td { background: var(--pain-soft); }
+#v-mat tr.hot td:first-child { font-weight: 700; color: var(--pain); }
+#v-mat td { font-variant-numeric: tabular-nums; }
+#v-mat .tg { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 9px; border-radius: 99px; }
+#v-mat .tg.ok { background: var(--ok-soft); color: var(--ok); }
+#v-mat .tg.no { background: var(--line); color: var(--muted); }
+#v-mat .tg.part { background: var(--warn-soft); color: var(--warn); }
+#v-mat .tg.hi { background: var(--pain-soft); color: var(--pain); }
+#v-mat .tg.mid { background: var(--warn-soft); color: var(--warn); }
+#v-mat .tg.lo { background: var(--line); color: var(--muted); }
+#v-mat ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 5px; }
+#v-mat .pick { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+#v-mat .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#v-mat .checks > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#v-mat .checks h3 { font-size: .95rem; }
+#v-mat .checks ul { font-size: .9rem; }
+@media (max-width: 760px) {
+#v-mat .checks { grid-template-columns: minmax(0, 1fr); }
+}
+#v-mat .sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+#v-mat .sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; }
+#v-mat .sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
+#v-mat .sitenav a:hover, #v-mat .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
+#v-mat .sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+#v-mat, #v-mat:not([data-theme="light"]), #v-mat[data-theme="dark"] {
+  --bg: #F4EEE0; --surface: #FBF8F1; --panel: #FBF8F1; --zone: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #D4CDDA;
+  --accent: #0078BF; --accent-soft: #DDEBF6; --on-accent: #FFFFFF;
+  --pain: #C21E7C; --pain-soft: #FCE3F0; --warn: #C21E7C; --warn-soft: #FCE3F0; --ok: #0B6A86; --ok-soft: #DCEEF3;
+  --riso-blue: #0078BF; --riso-pink: #FF48B0;
+  --f-display: "Black Han Sans", "Noto Sans KR", sans-serif; --f-title: "Black Han Sans", "Noto Sans KR", sans-serif; --headline: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-mat, #v-mat { background: var(--bg); }
+#v-mat { color: var(--ink); }
+#v-mat::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-mat h1 { color: var(--ink); text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-mat .sitenav { border-bottom: 2px dotted var(--riso-blue); margin-bottom: 14px; }
+#v-mat .sitenav .brand { color: var(--riso-blue); }
+#v-mat .sitenav a { border-radius: 0; padding: 4px 6px; border-bottom: 2px solid transparent; }
+#v-mat .sitenav a:hover, #v-mat .sitenav a:focus-visible { background: transparent; color: var(--ink); border-bottom-color: var(--riso-blue); outline: none; }
+#v-mat .sitenav a[aria-current="page"] { background: transparent; color: var(--ink); font-weight: 700; border-bottom-color: var(--riso-pink); }
+#v-mat { word-break: keep-all; overflow-wrap: break-word; }
+#v-mat p, #v-mat li, #v-mat dd, #v-mat td, #v-mat th, #v-mat figcaption { text-wrap: pretty; }
+/* ===== 인터뷰 질문지 ===== */
+#v-iv {
+  --bg: #F2F3F6; --surface: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D9DCE4;
+  --accent: #3046C9; --accent-soft: #E4E8FB; --pain: #C2412D; --pain-soft: #FBE6E1; --ok: #1F7A55; --ok-soft: #DFF2E9;
+  --f-display: "Black Han Sans", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+#v-iv:not([data-theme="light"]) {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A; color-scheme: dark; }
+}
+#v-iv[data-theme="dark"] {
+  --bg: #111319; --surface: #1A1D26; --ink: #ECEEF3; --muted: #A0A6B5; --line: #2C3140;
+  --accent: #8A9BFF; --accent-soft: #232A4D; --pain: #FF8B74; --pain-soft: #3A211C; --ok: #6FD3A6; --ok-soft: #17332A; color-scheme: dark; }
+#v-iv { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7; word-break: keep-all;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+#v-iv .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+#v-iv h1, #v-iv h2 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; }
+#v-iv h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; }
+#v-iv h2 { font-size: 1.4rem; }
+#v-iv h3 { font-size: 1rem; margin: 0; }
+#v-iv p { margin: 0; }
+#v-iv ul, #v-iv ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+#v-iv .eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+#v-iv .lede { color: var(--muted); max-width: 64ch; }
+#v-iv header, #v-iv section { display: flex; flex-direction: column; gap: 14px; }
+#v-iv .sec-head { display: flex; flex-direction: column; gap: 4px; }
+#v-iv .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#v-iv .hyp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#v-iv .hyp .box { gap: 6px; }
+#v-iv .tag { font-family: var(--f-mono); font-size: .72rem; color: var(--accent); }
+#v-iv .check { color: var(--muted); font-size: .88rem; }
+#v-iv .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#v-iv .part { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#v-iv .part > header { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 10px; padding: 14px 20px; background: var(--accent-soft); }
+#v-iv .part > header h3 { font-size: 1.05rem; }
+#v-iv .min { font-family: var(--f-mono); font-size: .75rem; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#v-iv .qs { list-style: none; padding: 6px 20px 16px; margin: 0; counter-reset: q; gap: 0; }
+#v-iv .q { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+#v-iv .q:first-child { border-top: 0; }
+#v-iv .q > b { font-weight: 700; }
+#v-iv .q.core > b::before { content: "핵심"; font-size: .68rem; font-weight: 700; color: var(--pain); background: var(--pain-soft); border-radius: 99px; padding: 1px 8px; margin-right: 8px; vertical-align: 2px; }
+#v-iv .q .follow { color: var(--muted); font-size: .88rem; padding-left: 1.1em; }
+#v-iv .q .why { font-size: .8rem; color: var(--ok); }
+#v-iv .avoid { border-left: 3px solid var(--pain); }
+#v-iv .avoid li span { color: var(--muted); }
+#v-iv .curve { overflow-x: auto; }
+#v-iv .curve table { border-collapse: collapse; min-width: 640px; width: 100%; font-size: .85rem; }
+#v-iv .curve th, #v-iv .curve td { border: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+#v-iv .curve th { background: var(--bg); font-weight: 700; }
+#v-iv .curve .d { font-family: var(--f-mono); font-size: .7rem; color: var(--accent); display: block; }
+#v-iv .tpl { display: flex; flex-direction: column; gap: 10px; }
+#v-iv pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font: 13px/1.65 var(--f-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+#v-iv button { align-self: flex-start; font: 700 14px/1 var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+#v-iv button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#v-iv .copied { font-size: .85rem; color: var(--ok); }
+@media (max-width: 720px) {
+#v-iv .hyp, #v-iv .cols { grid-template-columns: minmax(0, 1fr); }
+}
+#v-iv .sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+#v-iv .sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; letter-spacing: -.01em; }
+#v-iv .sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
+#v-iv .sitenav a:hover, #v-iv .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
+#v-iv .sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+#v-iv, #v-iv:not([data-theme="light"]), #v-iv[data-theme="dark"] {
+  --bg: #F4EEE0; --surface: #FBF8F1; --panel: #FBF8F1; --zone: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #D4CDDA;
+  --accent: #0078BF; --accent-soft: #DDEBF6; --on-accent: #FFFFFF;
+  --pain: #C21E7C; --pain-soft: #FCE3F0; --warn: #C21E7C; --warn-soft: #FCE3F0; --ok: #0B6A86; --ok-soft: #DCEEF3;
+  --riso-blue: #0078BF; --riso-pink: #FF48B0;
+  --f-display: "Black Han Sans", "Noto Sans KR", sans-serif; --f-title: "Black Han Sans", "Noto Sans KR", sans-serif; --headline: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-iv, #v-iv { background: var(--bg); }
+#v-iv { color: var(--ink); }
+#v-iv::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-iv h1 { color: var(--ink); text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-iv .sitenav { border-bottom: 2px dotted var(--riso-blue); margin-bottom: 14px; }
+#v-iv .sitenav .brand { color: var(--riso-blue); }
+#v-iv .sitenav a { border-radius: 0; padding: 4px 6px; border-bottom: 2px solid transparent; }
+#v-iv .sitenav a:hover, #v-iv .sitenav a:focus-visible { background: transparent; color: var(--ink); border-bottom-color: var(--riso-blue); outline: none; }
+#v-iv .sitenav a[aria-current="page"] { background: transparent; color: var(--ink); font-weight: 700; border-bottom-color: var(--riso-pink); }
+#v-iv { word-break: keep-all; overflow-wrap: break-word; }
+#v-iv p, #v-iv li, #v-iv dd, #v-iv td, #v-iv th, #v-iv figcaption { text-wrap: pretty; }
+/* ===== 설계도 ===== */
+#v-design {
+  --bg: #FFFFFF; --ink: #15171E; --muted: #5A6070; --line: #D5D9E2; --zone: #F6F7F9;
+  --accent: #3046C9; --accent-soft: #EAEEFC;
+  --f-title: "Black Han Sans", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: light;
+}
+#v-design * { box-sizing: border-box; }
+#v-design { background: var(--bg); color: var(--ink); font-family: var(--f-body); word-break: keep-all;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 14px 14px; }
+#v-design .sheet { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+#v-design .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+#v-design h1 { font-family: var(--f-title); font-weight: 400; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+#v-design .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); align-items: center; }
+#v-design .legend i { display: inline-block; width: 18px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+#v-design .legend .lg-ai { background: var(--accent-soft); border: 2px solid var(--accent); }
+#v-design .legend .lg-p { background: var(--bg); border: 3px solid var(--ink); }
+#v-design .legend .lg-n { background: var(--bg); border: 1.5px solid var(--line); }
+#v-design .flow { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1.35fr) 36px minmax(0, 1fr); align-items: stretch; }
+#v-design .zone { background: var(--zone); border-radius: 14px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#v-design .zone > h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+#v-design .zone > h2 b { color: var(--ink); font-size: 19px; letter-spacing: 0; margin-right: 8px; }
+#v-design .stack { display: flex; flex-direction: column; gap: 0; flex: 1; justify-content: center; }
+#v-design .down { text-align: center; color: var(--muted); font-size: 16px; line-height: 18px; height: 18px; }
+#v-design .gap { height: 10px; }
+#v-design .arrow { display: flex; align-items: center; justify-content: center; color: var(--ink); font-size: 26px; }
+#v-design .box { background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 14px 9px; display: flex; flex-direction: column; gap: 3px; position: relative; }
+#v-design .box h3 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700; }
+#v-design .box p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+#v-design .box.ai { background: var(--accent-soft); border: 2px solid var(--accent); }
+#v-design .box.ai p { color: var(--ink); }
+#v-design .box.ai p b { color: var(--accent); }
+#v-design .box.person { border: 3px solid var(--ink); }
+#v-design .tag { position: absolute; top: -10px; right: 12px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--ink); color: var(--bg); }
+#v-design .tag.ai { background: var(--accent); }
+#v-design .loop { border: 2px dashed var(--accent); border-radius: 12px; padding: 7px 14px; font-size: 15.5px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+#v-design .loop b { color: var(--accent); }
+#v-design .say { border-top: 2px solid var(--ink); padding-top: 8px; font-size: 16.5px; line-height: 1.5; font-weight: 500; margin: 0; }
+#v-design .say span { font-size: 13px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 2px; letter-spacing: .06em; }
+@media (max-width: 860px) {
+#v-design .flow { grid-template-columns: minmax(0, 1fr); }
+#v-design .arrow { transform: rotate(90deg); height: 34px; }
+#v-design h1 { font-size: 24px; }
+}
+#v-design, #v-design:not([data-theme="light"]), #v-design[data-theme="dark"] {
+  --bg: #F4EEE0; --surface: #FBF8F1; --panel: #FBF8F1; --zone: #FBF8F1; --ink: #22264A; --muted: #5E6080; --line: #D4CDDA;
+  --accent: #0078BF; --accent-soft: #DDEBF6; --on-accent: #FFFFFF;
+  --pain: #C21E7C; --pain-soft: #FCE3F0; --warn: #C21E7C; --warn-soft: #FCE3F0; --ok: #0B6A86; --ok-soft: #DCEEF3;
+  --riso-blue: #0078BF; --riso-pink: #FF48B0;
+  --f-display: "Black Han Sans", "Noto Sans KR", sans-serif; --f-title: "Black Han Sans", "Noto Sans KR", sans-serif; --headline: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+#v-design, #v-design { background: var(--bg); }
+#v-design { color: var(--ink); }
+#v-design::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background-image: radial-gradient(rgba(34,38,74,.035) 1px, transparent 1.2px); background-size: 3px 3px; }
+#v-design h1 { color: var(--ink); text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-design .sitenav { border-bottom: 2px dotted var(--riso-blue); margin-bottom: 14px; }
+#v-design .sitenav .brand { color: var(--riso-blue); }
+#v-design .sitenav a { border-radius: 0; padding: 4px 6px; border-bottom: 2px solid transparent; }
+#v-design .sitenav a:hover, #v-design .sitenav a:focus-visible { background: transparent; color: var(--ink); border-bottom-color: var(--riso-blue); outline: none; }
+#v-design .sitenav a[aria-current="page"] { background: transparent; color: var(--ink); font-weight: 700; border-bottom-color: var(--riso-pink); }
+#v-design { word-break: keep-all; overflow-wrap: break-word; }
+#v-design p, #v-design li, #v-design dd, #v-design td, #v-design th, #v-design figcaption { text-wrap: pretty; }
+/* ===== 3분 발표 ===== */
 
-/* 원시트 공통 상단 내비 */
-.sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: 13px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.sitenav .brand { font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif; font-size: 16px; color: var(--ink); margin-right: 10px; letter-spacing: -.01em; }
-.sitenav a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 99px; }
-.sitenav a:hover, .sitenav a:focus-visible { color: var(--accent); outline: none; background: var(--accent-soft); }
-.sitenav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+#v-pitch .pw { max-width: 1040px; margin: 0 auto; padding: 34px max(16px, env(safe-area-inset-left, 0px)) 72px; }
+#v-pitch .ph { display: grid; gap: 10px; margin-bottom: 26px; }
+#v-pitch .eb { font: 400 14px "Gowun Dodum", "Noto Sans KR", sans-serif; color: #0078BF; }
+#v-pitch h1 { margin: 0; font: 400 clamp(34px, 5vw, 56px)/1.05 "Black Han Sans", "Noto Sans KR", sans-serif; color: #22264A; text-shadow: 2.5px 2px 0 rgba(255,72,176,.55); }
+#v-pitch .pl { margin: 0; max-width: 64ch; font-size: 16px; line-height: 1.7; color: #5E6080; word-break: keep-all; }
+#v-pitch .pl a { color: #0078BF; }
+#v-pitch .pbtn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 14px; color: #FFFFFF !important; background: #0078BF; padding: 9px 16px; border-radius: 4px; box-shadow: 4px 4px 0 rgba(255,72,176,.55); }
+#v-pitch .sls { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+#v-pitch .sl figure { margin: 0; display: grid; gap: 8px; }
+#v-pitch .sl img { display: block; width: 100%; height: auto; border: 2px dotted #0078BF; border-radius: 4px; background: #FBF8F1; padding: 6px; box-sizing: border-box; }
+#v-pitch figcaption { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: #22264A; }
+#v-pitch figcaption b { font: 400 18px "Black Han Sans", sans-serif; color: #0078BF; }
+#v-pitch figcaption span { font-weight: 700; }
+#v-pitch figcaption em { font-style: normal; font-size: 12.5px; color: #5E6080; margin-left: auto; font-variant-numeric: tabular-nums; }
+#v-pitch details { margin-top: 6px; border-top: 2px dotted #D4CDDA; padding-top: 8px; }
+#v-pitch summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: #C21E7C; }
+#v-pitch details p { margin: 8px 0 0; white-space: pre-line; font-size: 14.5px; line-height: 1.75; color: #22264A; word-break: keep-all; max-width: 72ch; }
+
 </style>
-
+</head>
+<body>
+<nav class="appbar" id="top" aria-label="원시트" role="tablist">
+  <span class="mark">ONE SHEET<span>.</span></span>
+  <button class="view" type="button" role="tab" data-view="case" aria-selected="true" aria-controls="v-case">케이스 스터디</button>
+  <button class="view" type="button" role="tab" data-view="demo" aria-selected="false" aria-controls="v-demo">데모</button>
+  <button class="view" type="button" role="tab" data-view="design" aria-selected="false" aria-controls="v-design">설계도</button>
+  <button class="view" type="button" role="tab" data-view="persona" aria-selected="false" aria-controls="v-persona">퍼소나·여정</button>
+  <button class="view" type="button" role="tab" data-view="mat" aria-selected="false" aria-controls="v-mat">발표 재료</button>
+  <button class="view" type="button" role="tab" data-view="iv" aria-selected="false" aria-controls="v-iv">인터뷰 질문지</button>
+  <button class="view" type="button" role="tab" data-view="pitch" aria-selected="false" aria-controls="v-pitch">3분 발표</button>
+  <span class="sp"></span>
+  <a class="ext" href="https://github.com/ajyoung0317-yy/portfolio/tree/main/07_onesheet" target="_blank" rel="noopener">GitHub<span aria-hidden="true">↗</span></a>
+</nav>
+<div id="v-case" class="view-pane" role="tabpanel">
+<div class="pad">
 <div class="wrap">
-  <nav class="sitenav" aria-label="원시트 포트폴리오 페이지"><span class="brand">원시트</span><a href="https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk" target="_blank" rel="noopener">케이스 스터디</a><a href="https://claude.ai/artifact/SMCo7v4y3Q4RCsrsix1nnZ" target="_blank" rel="noopener">발표 재료</a><a href="https://claude.ai/artifact/E3XkWKRYHLdTdNDyJZAXaf" target="_blank" rel="noopener">퍼소나·여정</a><a href="https://claude.ai/artifact/LQk42BfxHLk5PAZZbRYcCg" target="_blank" rel="noopener" aria-current="page">데모</a><a href="https://claude.ai/artifact/Dmsv45Zkx69TLEWwTuigQT" target="_blank" rel="noopener">인터뷰 질문지</a><a href="https://claude.ai/artifact/8TgGrhnxCbYAimbA7iRRFn" target="_blank" rel="noopener">3분 발표</a></nav>
+
+  <header class="bill">
+    <span class="kicker">케이스 스터디 · AX Native Bootcamp · 2026년 12월 상영</span>
+    <h1><span class="p">한 단어가 <em>여섯 곳</em>의<br>수정이 될 때</span><span class="k" aria-hidden="true">한 단어가 <em>여섯 곳</em>의<br>수정이 될 때</span></h1>
+    <div class="stamp" aria-hidden="true"><div>상영 후<b>GV</b>관객과의 대화</div></div>
+    <p class="lede">개인 영화 계정을 운영하며 만든 AI 워크플로우를, 소규모 배급사 마케터가 겪는 "카피 수정 지옥"을 푸는 도구로 옮겼습니다. 이름은 <b>원시트</b>, 개봉 메시지 한 장으로 모든 채널 소재를 만들고 한 번에 고치는 배급사 마케팅 에이전트입니다.</p>
+    <div class="fields">
+        <div><span>작품</span><b>원시트 One Sheet</b></div>
+        <div><span>맡은 일</span><b>기획 · 설계 · 운영 · 측정</b></div>
+        <div><span>도구</span><b>Claude Code, 에이전트, 스킬</b></div>
+        <div><span>상영작</span><b>서울독립영화제 관람작 3편</b></div>
+      </div>
+  </header>
+
+  <div class="tickets" role="list">
+    <div class="ticket" role="listitem"><span class="adm">입장권 01</span><b>14<small>분</small></b><p>블로그+카드뉴스 한 편, 조사부터 검수 반영까지 (전에는 어림잡아 1~2시간)</p></div>
+    <div class="ticket" role="listitem"><span class="adm">입장권 02</span><b>33<small>초</small></b><p>발행용 파일에서 한 단어 수정을 모든 채널에 반영 (옛 문구 0건)</p></div>
+    <div class="ticket" role="listitem"><span class="adm">입장권 03</span><b>18<small>건</small></b><p>검수 에이전트가 발행 전에 잡은 문제 (세 편)</p></div>
+    <div class="ticket" role="listitem"><span class="adm">입장권 04</span><b>20<small>개</small></b><p>기사·채용공고로 퍼소나 가설 1차 점검</p></div>
+  </div>
+
+  <section class="glance" aria-labelledby="glance-h">
+    <h2 id="glance-h">한눈에 보기 <span>A~E 다섯 부분, 아래에서 자세히</span></h2>
+    <ol>
+      <li><span class="k"><i>A</i>문제</span><p>작은 배급사 마케터는 카피 한 단어가 바뀌면 소재 여러 곳과 외주 업체에 다시 요청합니다. (가설, 기사·채용공고 20개로 일부 확인)</p><a href="#pA">01–02</a></li>
+      <li><span class="k"><i>B</i>만든 것</span><p>개봉 메시지 1장을 기준으로 조사·채널 소재·검수 에이전트가 일하고, 수정은 그 한 장에서만 합니다. 웹 데모 포함.</p><a href="#demo" data-view="demo">데모 열기</a></li>
+      <li><span class="k"><i>C</i>과정과 결과</span><p>실제 관람작 3편으로 만들며 쟀습니다. 한 편 약 14분, 한 단어 수정 33초, 검수가 발행 전에 잡은 문제 18건.</p><a href="#pC">04–06</a></li>
+      <li><span class="k"><i>D</i>배운 것과 한계</span><p>현직 마케터 검증 전이고, 측정은 3편·수정 1회, 비교 대상(1~2시간)은 기억값입니다.</p><a href="#pD">07–08</a></li>
+      <li><span class="k"><i>E</i>내가 한 일</span><p>대상·문제 선정, 규칙과 흐름 설계, 관람·감상, 결과 판단과 수정 지시, 측정. 글·이미지·코드 작성은 AI(Claude Code).</p><a href="#pE">09</a></li>
+    </ol>
+  </section>
+</div>
+</div>
+
+<div class="tabs pad"><div class="wrap"><div class="scr" aria-hidden="true">SCREEN</div><nav aria-label="장 목차 (좌석)">
+  <span class="pt" aria-hidden="true">A</span><a href="#r1"><i class="seat" aria-hidden="true">01</i><b>시작</b></a>
+  <a href="#r2"><i class="seat" aria-hidden="true">02</i><b>문제</b></a>
+  <span class="pt" aria-hidden="true">B</span><a href="#r3"><i class="seat" aria-hidden="true">03</i><b>해결</b></a>
+  <span class="pt" aria-hidden="true">C</span><a href="#r4"><i class="seat" aria-hidden="true">04</i><b>과정</b></a>
+  <a href="#r5"><i class="seat" aria-hidden="true">05</i><b>결과</b></a>
+  <a href="#r6"><i class="seat" aria-hidden="true">06</i><b>고친 것</b></a>
+  <span class="pt" aria-hidden="true">D</span><a href="#r7"><i class="seat" aria-hidden="true">07</i><b>배운 것</b></a>
+  <a href="#r8"><i class="seat" aria-hidden="true">08</i><b>한계·다음</b></a>
+  <span class="pt" aria-hidden="true">E</span><a href="#r9"><i class="seat" aria-hidden="true">09</i><b>내가 한 일</b></a>
+</nav></div></div>
+
+<div class="pad"><div class="wrap">
+<main>
+  <div class="part" id="pA"><div class="pl">PART A<b>문제</b></div><p>누구의 어떤 문제를 풀기로 했는지, 왜 그 사람인지.</p></div>
+  <section class="ch" id="r1">
+    <div class="no" aria-hidden="true">01<small>Opening</small></div>
+    <div class="body">
+      <h2>"내세울 게 없다"에서 출발했습니다</h2>
+      <p>저는 영화 블로그와 인스타그램 계정을 운영합니다. 조사, 원고, 썸네일, 카드뉴스, 캡션을 AI 스킬과 에이전트로 묶어 두었고, 한 편에 1~2시간 걸리던 일이 크게 줄었습니다. 그런데 포트폴리오로 보면 "가벼운 개인 콘텐츠"처럼 보였습니다. 힘들었던 단계도, 하기 싫었던 단계도 딱히 없었으니까요.</p>
+      <p>그래서 질문을 바꿨습니다. 이 흐름이 진짜로 아픈 사람은 누구일까. 같은 일을 마감과 수정 요청 속에서 매일 하는 사람, <b>소규모 수입·배급사의 마케터</b>였습니다.</p>
+    </div>
+  </section>
+
+  <section class="ch" id="r2">
+    <div class="no" aria-hidden="true">02<small>Problem</small></div>
+    <div class="body">
+      <h2>개봉 D-5, 밤 10시 40분</h2>
+      <p class="quote">"메인 카피 한 단어만 바꿀게요."</p>
+      <p>그 한 단어는 블로그 제목, 썸네일, 카드뉴스 표지, 인스타 캡션, 릴스 자막, 보도자료에 들어가 있습니다. 소재를 하나씩 다시 열고, 다시 캡처하고, 다시 검수하고, 다시 전달합니다. 승인하는 사람이 여럿이라 이런 요청은 한 번으로 끝나지 않습니다.</p>
+      <p>작은 배급사에서는 이 소재를 홍보대행사, 포스터사, 예고편사 같은 외부 업체가 나눠 만드는 경우가 많습니다. 영화진흥위원회 인디그라운드의 독립영화 배급 강의는 배급사 마케터를 "전체 그림을 컨트롤하는 연출감독"에 비유합니다. 그래서 한 단어 수정은 업체마다 다시 요청하고 다시 확인하는 일이 됩니다. 포스터 카피, 예고편 자막, 예매처 소개까지 더하면 배급사에서는 소재 열 곳, 업체 다섯 곳으로 늘어난다고 봤습니다(가설, 제 계정에서 실제로 잰 것은 여섯 곳). 방향은 배급사와 업체들이 처음 모이는 킥오프 회의에서 정해집니다(인디그라운드 유통배급 Q&amp;A북). 원시트의 메시지 1장은 그 방향을 모두가 계속 보는 콘티 한 장으로 남깁니다.</p>
+      <p class="hmw">어떻게 하면 핵심 메시지 한 곳만 고쳐도 모든 채널의 소재가 함께 바뀌게 할 수 있을까?</p>
+      <p class="note">퍼소나와 이 장면은 채용공고와 제 운영 경험으로 세운 가설입니다. 나중에 기사 20개와 인디그라운드의 독립영화 배급 강의(2025)·유통배급 Q&amp;A북(2021)으로 점검했고(REEL 04의 16:00), 현직 마케터 인터뷰로 확인할 예정입니다.</p>
+    </div>
+  </section>
+
+  <div class="part" id="pB"><div class="pl">PART B<b>만든 것</b></div><p>메시지 1장과 에이전트들이 어떻게 이어지는지.</p></div>
+  <section class="ch" id="r3">
+    <div class="no" aria-hidden="true">03<small>Solution</small></div>
+    <div class="body">
+      <h2>메시지 1장이 모든 채널의 기준이 됩니다</h2>
+      <p>조사 에이전트가 사실을 모으고, 메시지 1장에 핵심 메시지·톤·금지어·스포 금지를 고정합니다. 채널 에이전트는 이 장만 보고 블로그, 카드뉴스, 릴스, 보도자료를 만들고, 검수 에이전트가 판정한 뒤 사람이 확인합니다. 수정 요청은 메시지 1장으로만 돌아옵니다.</p>
+      <figure><div class="frame"><img src="assets/case-design.png" alt="원시트 설계도: 입력, 조사 에이전트, 메시지 1장, 채널 에이전트 네 개, 검수 에이전트와 사람 확인으로 이어지고, 수정 요청과 금지어가 메시지 1장으로 돌아가는 구조"></div><figcaption data-fig="FIG. 01">원시트 설계도. 괄호 안은 개인 계정에서 지금 쓰고 있는 스킬·에이전트 이름입니다.</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="part" id="pC"><div class="pl">PART C<b>과정과 결과</b></div><p>실제 관람작 세 편으로 만들며 잰 시간, 고친 것.</p></div>
+  <section class="ch" id="r4">
+    <div class="no" aria-hidden="true">04<small>Process</small></div>
+    <div class="body">
+      <h2>세 편을 실제로 만들면서 도구를 키웠습니다</h2>
+      <p>데모를 먼저 만들지 않고, 서울독립영화제에서 본 독립영화 세 편으로 실제 발행할 블로그와 카드뉴스를 만들며 시간을 쟀습니다. 잘 안 된 부분(주홍)이 다음 기능이 됐습니다. 시각은 대화 기록 기준이며, 측정 구간 밖의 시각은 대략입니다.</p>
+      <ol class="log">
+        <li><span class="t">11:30 · 회생</span><p>첫 측정. 조사(출처 7개), 감상 받기, 원고까지 10분. 점심 공백이 끼어 측정을 구간별로 나눠 더했습니다(블로그 약 20분, 카드뉴스 약 15분).</p></li>
+        <li class="bad"><span class="t">14:20 · 회생 사진</span><p>스틸 번호를 짐작해 받은 3장이 다른 영화였습니다. 받은 뒤 모아 보고 지웠고, 이후에는 작품 페이지에서 실제 주소를 뽑아 받습니다.</p></li>
+        <li class="bad"><span class="t">14:40 · 회생 카드뉴스</span><p>작은 스틸 대신 포스터를 잘라 배경으로 썼더니 "되게 이상하다"는 피드백. 바로 스틸로 바꿨습니다.</p></li>
+        <li><span class="t">14:44 · 공순이</span><p>조사를 따로 돌리는 동안 감상을 받는 방식으로 바꿨고, 검수를 블로그와 카드뉴스 한 번에 묶었습니다. 끊지 않고 약 13분.</p></li>
+        <li><span class="t">15:00 · 원시트 데모</span><p>핵심 메시지 한 칸을 고치면 소재가 함께 바뀌고, 바뀐 곳(노랑)과 금지어(빨강)를 표시하는 데모를 만들었습니다.</p></li>
+        <li><span class="t">15:10 · 메시지 1장</span><p>핵심 메시지, 톤, 금지어, 스포 금지를 한 장에 두는 message.md 양식을 만들고, 블로그·카드뉴스 스킬이 이 파일을 먼저 읽게 고쳤습니다.</p></li>
+        <li><span class="t">15:21 · 트로피</span><p>메시지 1장을 먼저 만든 첫 작품. 약 14분, 채널끼리 어긋난 문구 0건, 금지어 0건. 검수가 "조국", "북한 사람들" 같은 관점이 실린 말을 잡았고, 그 말들은 금지어가 됐습니다.</p></li>
+        <li><span class="t">15:45 · AI 재작성</span><p>데모에 Claude가 채널별 말투로 다시 쓰는 버튼을 넣었습니다. 메시지를 고치면 틀로 즉시 조립하고, 버튼을 누를 때만 AI를 씁니다.</p></li>
+        <li><span class="t">15:55 · 보도자료</span><p>배급사 마케터가 실제로 가장 많이 쓰는 소재라 보도자료 양식과 예시를 만들고 데모에 일곱 번째 칸으로 넣었습니다.</p></li>
+        <li><span class="t">16:00 · 가설 점검</span><p>기사·채용공고 20개로 가설 네 개를 점검했습니다. "수정 요청이 여러 곳에서 온다"만 근거가 분명했고, 결과를 그대로 퍼소나와 문제 정의에 반영했습니다.</p></li>
+        <li><span class="t">16:16 · 한 단어 수정 실측</span><p>트로피의 "딸의 트로피"를 "소희의 트로피"로 바꾸고 썸네일, 블로그, 카드 6장, 캡션을 다시 만드는 데 33초. 옛 문구가 남은 곳 0건.</p></li>
+        <li><span class="t">16:20 · 변경 기록</span><p>근거가 가장 강했던 "여러 곳의 수정 요청"을 다루려고, 데모에 요청한 곳과 다시 만든 소재 수가 쌓이는 변경 기록을 넣었습니다.</p></li>
+        <li><span class="t">다음 날 · 데모 확장</span><p>배급 강의와 Q&amp;A북에서 "마케터는 외주 업체에 방향을 주는 사람"이라는 근거를 찾고, 데모를 소재 열 곳(포스터 카피·예고편 엔드 카드·예매처 소개 추가)과 업체별 요청서 다섯 종으로 넓혔습니다. 수상 소식이 와서 타이틀 한 칸만 바꾸는 시나리오도 넣었습니다.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ch" id="r5">
+    <div class="no" aria-hidden="true">05<small>Result</small></div>
+    <div class="body">
+      <h2>한 장을 고치면 모두 바뀌고, 무엇이 바뀌었는지 남습니다</h2>
+      <div class="pair">
+        <figure><div class="frame" style="display:grid;place-items:center;min-height:180px;text-align:center;font-size:13.5px;color:#5E6080;padding:18px">공식 스틸이 들어간 이미지라 저장소에는 올리지 않았습니다.<br>웹 페이지(claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk)에서 볼 수 있습니다.</div><figcaption data-fig="FIG. 02">메시지 1장에서 한 단어를 바꾸고 33초 뒤의 블로그 썸네일(왼쪽)과 카드뉴스 표지(오른쪽). 스틸 © 2026 K2 Pictures</figcaption></figure>
+        <figure><div class="frame" style="display:grid;place-items:center;min-height:180px;text-align:center;font-size:13.5px;color:#5E6080;padding:18px">공식 스틸이 들어간 이미지라 저장소에는 올리지 않았습니다.<br>웹 페이지(claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk)에서 볼 수 있습니다.</div><figcaption data-fig="FIG. 03">&lt;공순이&gt; 카드뉴스 7장. 조사부터 검수 반영까지 블로그와 합쳐 약 13분. 스틸 ⓒ 필름땀</figcaption></figure>
+      </div>
+      <figure><div class="frame"><img src="assets/demo-log.png" alt="데모의 변경 기록: 대표 요청으로 소재 6곳을 다시 만들었고, 해외 권리자 요청은 금지어 때문에 보류됨"></div><figcaption data-fig="FIG. 04">데모의 변경 기록. 누가 요청했는지, 무엇이 바뀌었는지, 소재가 몇 곳 다시 만들어졌는지, 금지어로 보류됐는지가 한 줄씩 남습니다.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="ch" id="r6">
+    <div class="no" aria-hidden="true">06<small>Fixes</small></div>
+    <div class="body">
+      <h2>검수가 잡은 것이 기능이 됐습니다</h2>
+      <p>검수 에이전트는 파일을 고치지 않고 판정만 냅니다. 세 편에서 "반드시 고칠 것" 18건이 나왔고, 반복되는 유형은 규칙과 금지어로 올렸습니다.</p>
+      <div class="fix">
+        <div><span class="k">본 척하기</span><p>"객석에서 웃음이 자주 터집니다"처럼 근거 없이 관람평을 단정한 문장 → 출처를 밝히거나 지움</p></div>
+        <div><span class="k">결말 암시</span><p>"끝내", "결국" → 두 작품에서 반복돼 공통 금지어로</p></div>
+        <div><span class="k">감상 단정</span><p>운영자의 "~하는 느낌"을 "~해요"로 바꾼 카드 → 원문 뜻으로 되돌리고, 조사한 사실 카드는 "알고 보면"으로 라벨을 분리</p></div>
+        <div><span class="k">관점 있는 말</span><p>"조국에서 받은 훈장", 재일코리안을 "북한 사람들"로 부르기 → 사실에 맞는 말로 바꾸고 작품별 금지어로</p></div>
+        <div><span class="k ok">측정 정직성</span><p>점심 공백이 낀 회생은 구간별로 따로 표시하고, 감상을 쓰는 시간도 숫자에 넣었습니다</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="part" id="pD"><div class="pl">PART D<b>배운 것과 한계</b></div><p>무엇을 배웠고, 아직 무엇이 확인되지 않았는지.</p></div>
+  <section class="ch" id="r7">
+    <div class="no" aria-hidden="true">07<small>Lessons</small></div>
+    <div class="body">
+      <h2>네 가지</h2>
+      <div class="learn">
+        <div><h3>기준은 한 장이어야 고칠 곳이 줄어든다</h3><p>문구가 메시지 1장에서만 나오니 수정할 때 찾을 파일이 네 개로 좁혀졌고, 나머지는 스크립트가 다시 만들었습니다.</p></div>
+        <div><h3>금지어는 처음에 정하는 게 아니라 쌓인다</h3><p>처음 목록은 과장어 몇 개였습니다. 검수에서 실제로 걸린 말들이 쌓이면서 쓸모 있는 목록이 됐습니다.</p></div>
+        <div><h3>AI가 만든 것은 다른 AI와 사람이 한 번 더 본다</h3><p>만든 에이전트가 아닌 검수 에이전트가 보고, 마지막은 운영자가 확인합니다. 18건은 모두 이 단계에서 잡혔습니다.</p></div>
+        <div><h3>가설과 다른 결과는 숨기지 않는다</h3><p>기사 조사에서 "검수가 가장 힘들다"는 애매했습니다. 그래서 문제 정의의 중심을 근거가 강한 "여러 곳의 승인과 수정 요청"으로 옮겼습니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="r8">
+    <div class="no" aria-hidden="true">08<small>Limits · Next</small></div>
+    <div class="body">
+      <h2>남은 질문은 현장에서만 답할 수 있습니다</h2>
+      <h3 class="sm">아직 확인하지 못한 것</h3>
+      <ul class="limits">
+        <li>현직 배급사 마케터를 아직 만나지 못했습니다. 퍼소나, 개봉 전 시간표, 여정 지도는 가설입니다.</li>
+        <li>측정은 관람작 3편, 한 단어 수정은 1회입니다. 전에 걸리던 시간(1~2시간, 10~20분)은 제 기억과 대략값입니다.</li>
+        <li>보도자료는 연습용 예시이고, 데모의 AI 결과는 누를 때마다 달라 사람이 확인해야 합니다.</li>
+      </ul>
+      <h3 class="sm">다음에 할 일</h3>
+      <ul class="next">
+        <li>현직 소규모 배급사 마케터 인터뷰: 카피 한 줄이 몇 곳으로 번지는지, 톤·금지어 문서가 있는지, 대행사 몇 곳에 다시 요청하는지. 대상은 KMDb 크레딧과 Q&amp;A북 부록의 배급사 목록에서 찾아 연락합니다</li>
+        <li>실제 배급사 보도자료와 원시트 보도자료 형식 비교</li>
+        <li>세 번째 작품부터는 데모가 아니라 실제 발행 흐름에서 수정 요청을 받아 변경 기록을 쌓기 (데모는 &lt;공순이&gt;·&lt;트로피&gt; 두 작품으로 확장 완료)</li>
+      </ul>
+    </div>
+  </section>
+  <div class="part" id="pE"><div class="pl">PART E<b>내가 한 일</b></div><p>무엇을 제가 정했고, 무엇을 AI에게 맡겼는지.</p></div>
+  <section class="ch" id="r9">
+    <div class="no" aria-hidden="true">09<small>Credits</small></div>
+    <div class="body">
+      <h2>방향과 판단은 제가, 만드는 일은 AI가</h2>
+      <h3 class="sm">제가 내린 결정 세 가지</h3>
+      <div class="fix">
+        <div><span class="k">대상</span><p>개인 블로거(B2C) 대신 소규모 배급사 마케터(B2B). 제 계정에는 수정 요청과 마감이 없어 아픔이 약했고, 같은 흐름을 가장 아프게 겪는 사람을 골랐습니다.</p></div>
+        <div><span class="k">검증 방법</span><p>가짜 예시 데모 대신 실제 관람작 세 편으로 발행용 파일을 만들며 시간을 쟀습니다. "진짜 돌아가는가"를 파일과 시각 기록으로 보이려고요.</p></div>
+        <div><span class="k">구조</span><p>채널마다 따로 쓰지 않고 메시지 1장을 기준으로 두었고, 검수는 만든 에이전트가 아닌 별도 검수 에이전트에 맡겼습니다.</p></div>
+      </div>
+      <div class="split">
+        <div><h3>제가 한 일</h3><ul>
+          <li>대상과 문제 선정, 퍼소나 방향</li>
+          <li>스킬·에이전트의 규칙과 작업 흐름 설계</li>
+          <li>작품 선정과 관람, 감상과 별점</li>
+          <li>사진 출처 지정(KMDb·영화제 사이트)</li>
+          <li>결과물 판단과 수정 지시: 포스터 크롭 거절, 부정 표현 완화, "소희의 트로피" 확정</li>
+          <li>측정, 데모 AI 재작성 직접 시험, 최종 확인</li>
+        </ul></div>
+        <div><h3>AI(Claude Code)가 한 일</h3><ul>
+          <li>조사(출처 수집과 정리)</li>
+          <li>원고·카드뉴스·캡션·보도자료 작성</li>
+          <li>썸네일·카드 이미지, 페이지와 데모 코드</li>
+          <li>검수 판정(스포·사실 근거·금지어)</li>
+          <li>측정 시각 계산, 기사 20개 2차 조사</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div></div>
+
+<footer class="credits pad">
+  <div class="wrap">
+    <div class="end">Fin<span>.</span></div>
+    <dl>
+      <div><dt>DEMO</dt><dd><a href="#demo" data-view="demo">원시트 데모 (이 페이지 "데모" 탭)</a></dd></div>
+      <div><dt>MATERIALS</dt><dd><a href="#mat" data-view="mat">발표 재료</a></dd></div>
+      <div><dt>PERSONA</dt><dd><a href="#persona" data-view="persona">퍼소나와 여정 지도 (이 페이지 "퍼소나·여정" 탭)</a></dd></div>
+      <div><dt>INTERVIEW</dt><dd><a href="#iv" data-view="iv">인터뷰 질문지</a></dd></div>
+      <div><dt>PITCH</dt><dd><a href="#pitch" data-view="pitch">3분 발표</a></dd></div>
+      <div><dt>SOURCE</dt><dd><a href="https://github.com/ajyoung0317-yy/portfolio/tree/main/07_onesheet" target="_blank" rel="noopener">GitHub 07_onesheet</a></dd></div>
+    </dl>
+    <p class="fine">작업 시간은 대화 기록의 시각으로 계산했습니다. 보도자료는 연습용 예시이며 배급사 공식 자료가 아닙니다. 스틸 저작권은 각 권리자에게 있으며, 개인 학습 프로젝트로 해당 기관·배급사와 무관합니다. K-뉴딜 아카데미 · CJ올리브네트웍스 AX Native Bootcamp 1기(대전)</p>
+  </div>
+</footer>
+
+<a class="exit" href="#top" id="exit">맨<br>위로</a>
+</div>
+<div id="v-demo" class="view-pane" role="tabpanel" hidden>
+<div class="wrap">
+  
   <header>
     <span class="eyebrow">원시트 One Sheet · 프로토타입</span>
     <h1>메시지 한 장을 고치면, 모든 채널 소재가 같이 바뀝니다</h1>
-    <p class="lede">독립 다큐 &lt;공순이&gt;의 실제 리뷰 소재로 만든 데모입니다. 왼쪽 메시지 1장에서 한 단어만 바꿔 보세요. 블로그 제목, 썸네일, 카드뉴스 표지, 캡션, 릴스 첫 자막, 보도자료, 해시태그가 함께 바뀌고, 바뀐 곳과 금지어가 표시됩니다.</p>
+    <p class="lede">독립 다큐 &lt;공순이&gt;와 성장영화 &lt;트로피&gt;의 실제 리뷰 소재로 만든 데모입니다. 왼쪽 메시지 1장에서 한 칸만 바꿔 보세요. SNS 소재(블로그·썸네일·카드뉴스·캡션·릴스·해시태그)와 배급 소재(포스터 카피·예고편 자막·예매처 소개·보도자료) 10곳이 함께 바뀌고, 업체마다 다시 보낼 요청서가 만들어집니다.</p>
   </header>
 
   <div class="grid">
@@ -137,6 +1097,8 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
         <input id="core" value="부끄러웠던 이름, 자랑스러운 이름">
       </label>
       <label for="sub">한 줄 설명<input id="sub" value="딸이 3년 동안 따라다닌 엄마의 일터"></label>
+      <label for="badge">타이틀 (수상·초청, 포스터 맨 위)<input id="badge" value="제27회 전주국제영화제 한국경쟁"></label>
+      <label for="release">개봉 문구 (비우면 표시 안 함)<input id="release" value="" placeholder="예: 12월 개봉 예정"></label>
       <div class="row2">
         <label for="tone">톤
           <select id="tone"><option value="warm">따뜻하게</option><option value="plain">담백하게</option></select>
@@ -158,9 +1120,10 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
       </div>
 
       <div class="scen">
-        <p>퍼소나의 짜증 모먼트를 그대로 해 보기</p>
+        <p>현업에서 자주 오는 수정 요청 해 보기</p>
         <button type="button" class="primary" id="s1">D-5 밤 10시 40분: 대표의 카피 한 단어 수정<small>"자랑스러운 이름"을 "다시 부르는 이름"으로, 기록까지</small></button>
         <button type="button" id="s2">D-4 해외 권리자의 수정 요청<small>한 줄 설명에 금지어 "결국"이 섞인 경우, 기록에 "보류"로 남음</small></button>
+        <button type="button" id="s3"><span class="t">영화제 수상 소식: 타이틀 바꾸기</span><small>"전주국제영화제 농심신라면상 수상"으로, 기록까지</small></button>
         <button type="button" id="reset">처음 메시지로 되돌리기 (기록도 지움)</button>
       </div>
 
@@ -168,7 +1131,7 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
         <p class="ai-head">AI 재작성 <span class="pill" id="aiMode">문장 틀로 조립 중</span></p>
         <p class="hint">메시지를 고친 뒤 누르면 Claude가 채널마다 말투에 맞춰 다시 씁니다. 처음 누를 때 Claude 사용 허락을 한 번 묻고, 보는 사람의 Claude 사용량을 씁니다.</p>
         <div class="ai-row">
-          <button type="button" class="primary" id="aiGo">AI로 7개 소재 다시 쓰기</button>
+          <button type="button" class="primary" id="aiGo">AI로 10개 소재 다시 쓰기</button>
           <button type="button" id="aiStop" hidden>멈추기</button>
         </div>
         <p class="ai-status" id="aiStatus" aria-live="polite"></p>
@@ -179,7 +1142,9 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
       <div class="status">
         <span>고친 칸 <b id="nEdit">0</b></span>
         <span class="sep" aria-hidden="true"></span>
-        <span>함께 바뀐 소재 <b id="nChg">0</b> / 7</span>
+        <span>함께 바뀐 소재 <b id="nChg">0</b> / 10</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>다시 보낼 업체 <b id="nVend">0</b></span>
         <span class="sep" aria-hidden="true"></span>
         <span>금지어 걸림 <b id="nBad">0</b></span>
         <span class="pill" id="when">처음 메시지 그대로예요</span>
@@ -195,7 +1160,7 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
         <article class="out" id="o-thumb">
           <header><h3>블로그 썸네일</h3><span class="pill">1080×1080</span></header>
           <div class="vis thumb">
-            <img id="imgThumb" onerror="this.style.visibility='hidden'" src="still-cover.jpg" alt="함께 크게 웃는 엄마와 딸">
+            <img id="imgThumb" src="still-cover.jpg" alt="함께 크게 웃는 엄마와 딸">
             <div class="shade"></div>
             <div class="copy"><span class="tag">영화 리뷰</span><div class="big" data-k="thumb"></div></div>
             <span class="credit" id="crThumb">ⓒ 필름땀</span>
@@ -205,7 +1170,7 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
         <article class="out" id="o-cover">
           <header><h3>카드뉴스 표지</h3><span class="pill">1080×1350</span></header>
           <div class="vis cover">
-            <img id="imgCover" onerror="this.style.visibility='hidden'" src="still-gong-mom.jpg" alt="노란 작업 장갑을 끼고 이야기하는 어머니 김공순 씨">
+            <img id="imgCover" src="still-gong-mom.jpg" alt="노란 작업 장갑을 끼고 이야기하는 어머니 김공순 씨">
             <div class="shade"></div>
             <div class="copy"><div class="kick" data-k="kick"></div><div class="big" data-k="cover"></div></div>
             <span class="credit" id="crCover">© 필름땀</span>
@@ -228,6 +1193,25 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
           <div class="txt" data-k="pressLead"></div>
         </article>
 
+        <article class="out" id="o-poster">
+          <header><h3>포스터 카피</h3><span class="pill">포스터·디자인사</span></header>
+          <div class="poster">
+            <div class="p-top" data-k="posterTop"></div>
+            <div class="p-copy" data-k="posterCopy"></div>
+            <div class="p-bottom" data-k="posterBottom"></div>
+          </div>
+        </article>
+
+        <article class="out" id="o-trailer">
+          <header><h3>예고편 엔드 카드 자막</h3><span class="pill">예고편 제작사</span></header>
+          <div class="txt endcard" data-k="trailer"></div>
+        </article>
+
+        <article class="out" id="o-ticket">
+          <header><h3>예매처 작품 소개</h3><span class="pill">예매처·극장</span></header>
+          <div class="txt" data-k="ticket"></div>
+        </article>
+
         <article class="out" id="o-tags">
           <header><h3>해시태그</h3><span class="pill">블로그·인스타 공통</span></header>
           <div class="txt" data-k="tags"></div>
@@ -240,6 +1224,12 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
         <p class="hint" id="logEmpty">수정을 기록하면 여기에 쌓입니다. 누가 무엇을 바꿨고, 그 한 번으로 소재가 몇 곳 바뀌었는지 한눈에 봅니다.</p>
       </div>
 
+      <div class="vend">
+        <div class="log-head"><h3>업체별 요청서</h3><span class="pill" id="vendSum">바뀐 소재가 없어요</span></div>
+        <p class="hint">바뀐 소재를 맡은 업체마다 보낼 요청서를 메시지 1장에서 바로 만듭니다. 모든 업체가 같은 기준 문구와 금지어를 받습니다.</p>
+        <div id="vendList" class="vend-list"></div>
+      </div>
+
       <div class="manual">
         <h3>같은 수정을 손으로 하면</h3>
         <ol>
@@ -249,43 +1239,836 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
           <li>인스타 캡션 첫 줄 고치기</li>
           <li>릴스 자막 파일 고치고 다시 내보내기</li>
           <li>보도자료 제목·리드 고쳐 기자 배포본 다시 만들기</li>
-          <li>바뀐 소재를 하나씩 다시 검수하고 전달하기</li>
+          <li>포스터·디자인사에 카피 수정 요청, 시안 다시 확인</li>
+          <li>예고편 제작사에 엔드 카드 자막 수정 요청</li>
+          <li>예매처 작품 소개 문구 수정 요청</li>
+          <li>해시태그 고치고, 바뀐 소재를 하나씩 다시 검수하고 전달하기</li>
         </ol>
-        <p class="vs" id="vs">한 단어를 바꾸면 일곱 곳을 따로 열어야 합니다. 원시트에서는 한 칸만 고칩니다.</p>
+        <p class="vs" id="vs">한 단어를 바꾸면 열 곳을 따로 열고, 업체 다섯 곳에 따로 요청해야 합니다. 원시트에서는 한 칸만 고칩니다.</p>
       </div>
     </section>
   </div>
 
   <footer>
-    <span>프로토타입: 메시지를 고치면 먼저 정해 둔 문장 틀로 바로 조립하고, "AI로 7개 소재 다시 쓰기"를 누르면 Claude가 메시지 1장과 지금 소재를 읽고 채널별 말투로 다시 씁니다. 어느 쪽이든 바뀐 곳(노랑)과 금지어(빨강)를 같은 방식으로 표시합니다. AI 결과는 사람이 확인한 뒤 발행합니다.</span>
-    <span>사진: KMDb 「공순이」 공식 스틸 ⓒ 필름땀. 리뷰 문구: 온우주(onspace.film_) &lt;공순이&gt; 리뷰, 2026-12-02.</span>
+    <span>프로토타입: 메시지를 고치면 먼저 정해 둔 문장 틀로 바로 조립하고, "AI로 10개 소재 다시 쓰기"를 누르면 Claude가 메시지 1장과 지금 소재를 읽고 채널별 말투로 다시 씁니다. 어느 쪽이든 바뀐 곳(노랑)과 금지어(빨강)를 같은 방식으로 표시합니다. AI 결과는 사람이 확인한 뒤 발행합니다.</span>
+    <span>사진: KMDb 「공순이」 공식 스틸 ⓒ 필름땀. 리뷰 문구: 온우주(onspace.film_) &lt;공순이&gt; 리뷰, 2026-12-02. 공순이 수상: 제27회 전주국제영화제 농심신라면상(2026-05-05).</span>
+    <span>포스터 카피·예고편 자막·예매처 소개·보도자료는 연습용 예시이며 배급사 공식 자료가 아닙니다. &lt;트로피&gt; 개봉일 시나리오의 "12월 24일"은 데모용 가상 날짜입니다(실제 국내 개봉일은 미발표).</span>
   </footer>
 </div>
+</div>
+<div id="v-persona" class="view-pane" role="tabpanel" hidden>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">AX Native Bootcamp · 퍼소나 &amp; 고객 여정 지도 · 초안</span>
+    <h1>개봉 2주 전의 마케터</h1>
+    <p class="lede">개인 영화 계정에서 직접 써본 AI 워크플로우를 소규모 배급사 마케팅 업무로 확장하는 기획입니다. 이 문서의 퍼소나는 채용공고와 운영 경험으로 세운 <b>가설</b>입니다. 기사·채용공고 20개로 1차 점검했고(아래 「가설 점검」), 현직 마케터 인터뷰로 확인하기 전 단계입니다.</p>
+    <div><span class="pill pain">가설 · 기사로 1차 점검 · 인터뷰 전</span> <a href="#case" data-view="case">케이스 스터디로 전체 이야기 보기</a></div>
+  </header>
 
+  <section>
+    <div class="sec-head"><span class="eyebrow">퍼소나</span><h2>누구를 위한 것인가</h2></div>
+    <div class="persona">
+      <div class="profile">
+        <span class="ticket">ADMIT ONE · 마케팅팀</span>
+        <div>
+          <div class="name">한서윤</div>
+          <div class="role">독립·예술영화 수입배급사 마케터, 2년 차 (가명)</div>
+        </div>
+        <dl>
+          <dt>나이</dt><dd>29세</dd>
+          <dt>팀</dt><dd>2~3명, 배급·기획 겸직 (인원은 확인 전)</dd>
+          <dt>담당</dt><dd>한 달 개봉작 1~2편</dd>
+          <dt>채널</dt><dd>인스타그램, 네이버 블로그, 보도자료, 극장 안내물, 숏폼</dd>
+          <dt>도구</dt><dd>포토샵, 캔바, 구글 시트, 카톡 단톡방, ChatGPT 가끔</dd>
+        </dl>
+      </div>
+      <div class="persona-body">
+        <p class="quote">"영화를 알리는 시간보다 같은 문장을 채널마다 다시 맞추는 시간이 더 길어요."</p>
+        <div class="cols2">
+          <div>
+            <h3>원하는 것</h3>
+            <ul>
+              <li>이 영화를 좋아할 관객이 누구인지 근거를 갖고 정하기</li>
+              <li>핵심 메시지 하나가 모든 채널에 같은 톤으로 나가기</li>
+              <li>남는 시간에 매체, 극장, 크리에이터와 더 많이 소통하기</li>
+            </ul>
+          </div>
+          <div>
+            <h3>불편한 것</h3>
+            <ul>
+              <li>타깃 관객을 감과 비슷한 영화의 기억으로 정함</li>
+              <li>채널마다 크기와 글자 수가 달라 같은 내용을 여러 번 만듦</li>
+              <li>문구 하나만 바뀌어도 소재 전체를 다시 고침</li>
+              <li>승인하는 사람이 여럿이라 마지막 한 사람의 반대로 처음부터 다시 하기도 함</li>
+              <li>개봉작이 겹치면 이전 작품의 성과 정리를 건너뜀</li>
+            </ul>
+          </div>
+        </div>
+        <div class="jtbd">
+          <span class="eyebrow">해야 할 일 (JTBD)</span>
+          <p>개봉 일정이 확정되면, 타깃 관객과 핵심 메시지를 빨리 정하고 채널별 소재를 한 번에 맞추고 싶다. 그래야 사람을 만나는 일에 시간을 쓸 수 있다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">근거</span><h2>이 퍼소나를 세운 이유</h2></div>
+    <div class="evidence">
+      <div class="ev">
+        <h3>영화 마케팅 채용공고에서 (2024~2025 공고)</h3>
+        <ul>
+          <li>보도자료 작성, 매체 PR, 이벤트·프로모션을 한 사람이 함께 맡음</li>
+          <li>온·오프라인 캠페인 전략과 SNS 채널·메시지 관리를 같이 요구</li>
+          <li>인스타그램, 유튜브, 틱톡 자사 채널 콘텐츠 기획과 제작</li>
+          <li>최근일수록 숏폼 제작과 크리에이터 협업 요구가 늘어남</li>
+          <li>직접 운영한 SNS 채널을 제출하라는 공고도 있음</li>
+          <li>대형 배급사도 포스터·키아트, 예고편, 카피·캠페인 컨셉을 외부 파트너와 만들려고 상시 모집 (<a href="https://opencall.showbox.co.kr/" target="_blank" rel="noopener">쇼박스 오픈콜</a>). 소재는 여러 손을 거쳐 만들어지고, 메시지를 맞추는 일이 그만큼 늘어남</li>
+        </ul>
+        <p class="role">출처: <a href="https://cine21.com/community/recruit/view/?wr_id=22772" target="_blank" rel="noopener">씨네21 영화인 JOB</a> 등 채용 게시판</p>
+      </div>
+      <div class="ev">
+        <h3>내 계정 운영 경험에서</h3>
+        <ul>
+          <li>영화 인스타 계정과 네이버 영화 블로그를 직접 운영</li>
+          <li>조사 → 원고 → 썸네일·카드뉴스 → 캡션까지 AI 스킬로 묶어서 사용</li>
+          <li>블로그 글이나 카드뉴스 한 편 작업 시간: 어림잡아 <b>1~2시간 → 20분 내외</b></li>
+          <li>실제로 잰 첫 기록 (다큐 &lt;회생&gt;, 2026-12-02): 블로그 <b>약 20분</b>(조사·원고·사진·썸네일·검수 반영), 카드뉴스 6장과 캡션 <b>약 15분</b>(사진 다시 고르기 포함). 대화 기록의 시각으로 계산했고, 점심 공백은 빼고 감상을 쓴 시간은 넣음</li>
+          <li>두 번째 기록 (다큐 &lt;공순이&gt;, 2026-12-02, 끊지 않고 한 번에): 조사부터 블로그 final, 카드뉴스 7장과 캡션, 검수와 수정까지 <b>약 13분</b>. 감상 쓰는 시간 약 5분 포함. 조사와 감상 받기를 동시에 돌리고 검수를 두 채널 한 번에 묶어서 회생보다 빨라짐</li>
+          <li>세 번째 기록 (일본 영화 &lt;트로피&gt;, 2026-12-02, 메시지 1장을 먼저 만든 첫 작품): 조사(출처 21개)부터 블로그 final, 카드뉴스 6장과 캡션, 검수와 수정까지 <b>약 14분</b>. 감상 쓰는 시간 약 5분 포함. 제목·썸네일·카드 표지·캡션 첫 줄이 메시지 1장 한 곳에서 나와 채널끼리 어긋난 문구 0건, 금지어 0건</li>
+          <li>오래 걸리던 일은 사진 찾기, 내용 쓰기, 카드뉴스 직접 디자인. 지금은 AI와 같이 원고와 디자인을 만들고, 브라우저 에이전트(Aside)로 사진을 모음</li>
+          <li>운영 중인 계정 자체가 "직접 운영한 SNS 채널" 증빙이 됨</li>
+        </ul>
+        <p class="role">한계: 개인 운영은 수정 요청, 검수, 마감 압박이 없어서 실제 마케터의 고통은 인터뷰로 확인해야 함</p>
+      </div>
+    </div>
+    <div class="checkhyp">
+      <h3>가설 점검: 기사·채용공고 20개로 본 결과 (2026-12-02)</h3>
+      <p class="role">출처: 씨네21 마케팅 업계 좌담(2020), 찬란·그린나래미디어 대표 인터뷰, 원티드 현직 마케터 기고, 모비인사이드, 2024~2026 채용공고 7개 등. 소규모 수입사 마케터 본인의 실명 인터뷰는 찾지 못함</p>
+      <div class="hrow"><span class="pill ok">지지</span><div><b>H3 수정 요청이 여러 곳에서 온다</b><small>승인 경로가 팀장, 제작자, 감독, 대표까지 이어지고 주연 배우 한마디로 디자인을 처음부터 다시 했다는 현직자 증언. 외화는 해외 제작사·감독 동의가 필요. 단, 대부분 대형 투자배급사 경험</small></div></div>
+      <div class="hrow"><span class="pill">애매</span><div><b>H1 가장 힘든 단계는 검수와 수정이다</b><small>"수정 횟수에 제한이 없는 관행"이 문제라는 업계 좌담, 개봉일이 네 번 바뀌어 매번 다시 짠 사례. 반면 수입사 대표들은 흥행 예측과 적은 예산을, 현직자는 의전과 야간 근무를 더 크게 꼽음</small></div></div>
+      <div class="hrow"><span class="pill">애매</span><div><b>H2 카피 한 곳 수정이 여러 채널로 번진다</b><small>키아트 업무의 약 3분의 1이 매체별 베리에이션이고 소재는 여러 외부 업체가 나눠 만듦. 하지만 카피 한 줄이 보도자료·SNS로 번졌다는 직접 증언은 없음</small></div></div>
+      <div class="hrow"><span class="pill pain">확인 불가</span><div><b>H4 메시지 기준 문서가 따로 없다</b><small>공개 자료에 직접 근거 없음. 채용공고에 "SNS 채널/메시지 관리"가 담당업무로 있어 관리 자체는 하는 것으로 보임. 인터뷰로 확인</small></div></div>
+      <p class="role">반영한 것: 팀 규모를 "확인 전"으로 낮추고 겸직을 넣음, 불편에 "여러 사람의 승인" 추가, 여정 지도의 검수 단계에 승인 주체를 적음, 문제 정의에 승인 구조를 넣음. 기사로 확인되지 않은 H2·H4는 인터뷰 질문으로 넘김</p>
+    </div>
+  </section>
+
+  <section class="journey-wide">
+    <div class="sec-head"><span class="eyebrow">고객 여정 지도</span><h2>개봉 D-45부터 D+7까지</h2>
+      <p class="lede">감정이 가장 낮은 단계가 해결할 문제입니다. 최저점을 "검수와 수정"에 둔 것은 아직 가설입니다(H1 애매). 기사에서는 개봉일 변경, 개봉 2~3주 전 집중 홍보, 개봉 후 2주 대응도 고비로 나옵니다.</p></div>
+    <div class="scroller">
+      <div class="map">
+        <div class="hd rl">단계</div>
+        <div class="hd"><span class="dday">D-45</span><span class="stage">개봉 확정</span></div>
+        <div class="hd"><span class="dday">D-35</span><span class="stage">타깃 관객 정하기</span></div>
+        <div class="hd"><span class="dday">D-28</span><span class="stage">핵심 메시지</span></div>
+        <div class="hd"><span class="dday">D-21 ~ D-7</span><span class="stage">채널별 소재 제작</span></div>
+        <div class="hd"><span class="dday">D-14 ~ D-3</span><span class="stage">검수와 수정</span></div>
+        <div class="hd"><span class="dday">D-7 ~ D+3</span><span class="stage">배포와 이벤트</span></div>
+        <div class="hd"><span class="dday">D+7</span><span class="stage">성과 정리</span></div>
+
+        <div class="rl">하는 일</div>
+        <div>수입사·해외 세일즈사에서 스틸, 예고편, 보도 자료 수령</div>
+        <div>비슷한 영화 관객층 떠올리기, 리뷰 몇 개 찾아보기</div>
+        <div>카피 후보 쓰고 팀장과 고르기</div>
+        <div>인스타 카드뉴스, 블로그 원고, 보도자료, 숏폼 대본 제작</div>
+        <div>팀장, 대표, 해외 권리자(제작사·감독), 극장 승인을 받아 전 채널 수정</div>
+        <div>업로드, 체험단·시사회 이벤트, 매체 대응</div>
+        <div>좋아요, 조회수, 관객수 모아서 보고</div>
+
+        <div class="rl">생각·말</div>
+        <div class="say">"이번 영화 좋다. 잘 알리고 싶다."</div>
+        <div class="say">"전에 비슷한 영화가 20대 여성한테 됐으니까 이번에도…"</div>
+        <div class="say">"한 줄로 뭐라고 해야 하지."</div>
+        <div class="say">"인스타는 1080×1350, 블로그 썸네일은 또 다르고…"</div>
+        <div class="say">"포스터 문구 바뀌었대. 전부 다시."</div>
+        <div class="say">"반응 왔다! 근데 다음 작품 자료도 왔네."</div>
+        <div class="say">"정리는 나중에…"</div>
+
+        <div class="rl">감정</div>
+        <div class="curve" aria-label="감정 곡선: 개봉 확정 높음, 검수와 수정에서 가장 낮음">
+          <svg viewBox="0 0 700 150" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="75" x2="700" y2="75" stroke="var(--line)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" fill="none"/>
+            <polyline fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"
+              points="50,40 150,75 250,48 350,105 450,128 550,40 650,92"/>
+          </svg>
+          <div class="dot" style="left:7.14%;top:26.7%"><i></i><span>설렘</span></div>
+          <div class="dot" style="left:21.43%;top:50%"><i></i><span>막막함</span></div>
+          <div class="dot" style="left:35.71%;top:32%"><i></i><span>기대</span></div>
+          <div class="dot" style="left:50%;top:70%"><i></i><span>지침</span></div>
+          <div class="dot low" style="left:64.29%;top:85.3%"><i></i><span>최저 · 허탈</span></div>
+          <div class="dot" style="left:78.57%;top:26.7%"><i></i><span>뿌듯</span></div>
+          <div class="dot" style="left:92.86%;top:61.3%"><i></i><span>쫓김</span></div>
+        </div>
+
+        <div class="rl">불편</div>
+        <div>자료가 메일, 드라이브, 단톡방에 흩어짐</div>
+        <div>타깃 근거가 감과 기억뿐</div>
+        <div>메시지가 채널에 따라 조금씩 달라짐</div>
+        <div class="pain-cell">같은 내용을 포맷만 바꿔 4~5번 제작</div>
+        <div class="pain-cell">문구 하나 수정이 전 채널 재작업으로 번짐</div>
+        <div>이벤트 응대와 업로드가 한꺼번에 몰림</div>
+        <div>성과 정리를 건너뛰어 다음 작품에 못 씀</div>
+
+        <div class="rl">기회</div>
+        <div class="opp">자료를 한 폴더에 모으면 시작</div>
+        <div class="opp"><span class="pill ok">이미 있음</span>관객 리뷰·댓글로 타깃 관객 퍼소나 정리</div>
+        <div class="opp"><span class="pill">새로 만들 것</span>핵심 메시지 1장 (톤, 키워드, 금지어)</div>
+        <div class="opp"><span class="pill ok">이미 있음</span>메시지 1장에서 카드뉴스, 블로그 원고 생성</div>
+        <div class="opp"><span class="pill">새로 만들 것</span>한 곳만 고치면 전 채널에 반영</div>
+        <div class="opp">채널별 업로드 체크리스트</div>
+        <div class="opp"><span class="pill">새로 만들 것</span>성과 요약 1장 자동 정리</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">짜증 모먼트</span><h2>가장 낮은 지점의 장면</h2></div>
+    <div class="moment">
+      <span class="time">개봉 D-5 · 화요일 밤 10시 40분 · 사무실</span>
+      <p>서윤은 내일 아침 올릴 카드뉴스 6장을 막 끝냈다. 그때 단톡방에 수입사 메시지가 온다. "메인 카피 한 단어만 바꿀게요." 카드뉴스 첫 장, 블로그 원고 제목, 보도자료 첫 문단, 극장 안내문, 숏폼 자막까지 그 단어가 다섯 군데에 들어가 있다. 서윤은 포토샵 파일을 다시 연다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">문제 정의</span><h2>무엇을 풀 것인가</h2></div>
+    <div class="problem">
+      <p class="statement">소규모 배급사 마케터는 개봉 전 2~3주 동안 하나의 핵심 메시지를 대여섯 개 채널 포맷으로 반복해서 만들고, 승인하는 사람이 여럿이라 자주 바뀌는 문구를 바뀔 때마다 전부 다시 고친다. 그래서 개봉 직전의 시간을 매체, 극장, 관객과 만나는 일 대신 소재 수정에 쓴다.</p>
+      <div class="facts">
+        <div class="fact"><h3>언제</h3><p>개봉 D-21부터 D-3까지, 소재 제작과 검수가 겹치는 구간</p></div>
+        <div class="fact"><h3>지금은 어떻게 버티나</h3><p>야근, 파일 복사 후 수정, 단톡방에서 바뀐 문구 찾아 대조하기</p></div>
+        <div class="fact"><h3>풀리면 달라지는 것</h3><p>수정 한 번에 전 채널이 맞춰지고, 마케터는 관객 반응과 매체 대응에 집중</p></div>
+      </div>
+      <p class="hmw">어떻게 하면 핵심 메시지 한 곳만 고쳐도 모든 채널의 소재가 함께 바뀌게 할 수 있을까?</p>
+      <div class="fact">
+        <h3>다루지 않는 것</h3>
+        <p>포스터 키아트, 예고편 편집처럼 전문 크리에이터의 판단이 필요한 작업은 사람에게 맡긴다. 이 도구는 정해진 메시지를 채널별 포맷으로 옮기고 맞추는 반복 작업만 줄인다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">한 줄 소개</span><h2>한 문장으로 말하면</h2></div>
+    <div class="oneliner">
+      <p class="main">개봉 메시지 한 장으로 모든 채널 소재를 만들고, 한 번에 고치는 배급사 마케팅 에이전트</p>
+      <div class="alts">
+        <span>다른 후보 · 카피 한 단어가 바뀌어도 밤새지 않게, 영화 마케터를 위한 채널 소재 자동 정리</span>
+        <span>다른 후보 · 관객 분석부터 카드뉴스까지, 소규모 배급사를 위한 AI 마케팅 팀원</span>
+        <span>이름 후보 · 원시트(One Sheet). 극장 포스터의 표준 규격을 부르는 영화계 용어이자 "메시지 한 장"이라는 뜻</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">MVP 범위</span><h2>에이전트 네 개로 나누면</h2>
+      <p class="lede">개인 계정에서 이미 쓰고 있는 스킬은 그대로 가져오고, 검수 단계를 줄이는 기능만 새로 만듭니다.</p></div>
+    <div class="mvp">
+      <div class="mod"><span class="pill ok">이미 있음</span><h3>관객 분석</h3><small>리뷰·댓글을 모아 이 영화를 좋아할 관객 유형을 정리</small></div>
+      <div class="mod"><span class="pill">프로토타입</span><h3>메시지 1장</h3><small>톤, 핵심 키워드, 금지어를 한 장에 고정. 모든 채널과 외부 파트너가 이 장을 참조</small></div>
+      <div class="mod"><span class="pill ok">이미 있음</span><h3>채널별 소재</h3><small>카드뉴스, 블로그 원고, 캡션. 보도자료와 숏폼 대본은 추가</small></div>
+      <div class="mod"><span class="pill pain">핵심 · 프로토타입</span><h3>일괄 수정</h3><small>메시지 1장만 고치면 전 채널 소재를 다시 생성하고, 바뀐 곳을 표시</small></div>
+    </div>
+    <p class="lede">데모: <a href="#demo" data-view="demo">원시트 데모 (&lt;공순이&gt;·&lt;트로피&gt;)</a>. 작품을 바꾸면 톤(따뜻하게·담백하게), 금지어, 보도자료 사실이 함께 바뀝니다. 짜증 모먼트(D-5 밤, 카피 한 단어 수정)를 그대로 해 볼 수 있습니다. 한 칸을 고치면 블로그 제목·썸네일·카드 표지·캡션·릴스 자막·보도자료 6곳이 함께 바뀌고, 금지어가 들어가면 빨간 표시가 뜹니다. 버튼 하나로 Claude가 메시지 1장과 원래 소재를 읽고 채널별 말투로 다시 쓰며, 바뀐 곳 표시는 그대로 남습니다. 수정마다 요청한 곳(대표, 해외 권리자, 감독, 극장 등)과 다시 만든 소재 수가 변경 기록에 쌓여, 기사로 가장 근거가 많았던 "여러 곳에서 오는 수정 요청"(H3)을 한 화면에서 관리합니다.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">구조도</span><h2>원시트는 이렇게 돌아갑니다</h2>
+      <p class="lede">개인 계정(온우주)에서 실제로 돌리고 있는 에이전트 구성을 배급사 업무에 맞춰 옮긴 그림입니다. 괄호 안은 지금 쓰고 있는 스킬·에이전트 이름입니다.</p></div>
+    <div class="arch">
+      <svg viewBox="0 0 1000 430" role="img" aria-label="입력 세 가지가 조사 에이전트를 거쳐 메시지 1장으로 모이고, 메시지 1장에서 채널 에이전트 네 개가 소재를 만들고, 검수 에이전트와 사람 확인을 거쳐 발행되는 구조. 수정 요청은 메시지 1장으로 돌아가 모든 채널을 다시 만든다.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+          <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
+        </defs>
+        <text class="lane" x="20" y="22">1 · 입력</text>
+        <text class="lane" x="215" y="22">2 · 조사</text>
+        <text class="lane" x="410" y="22">3 · 메시지</text>
+        <text class="lane" x="600" y="22">4 · 채널 소재</text>
+        <text class="lane" x="815" y="22">5 · 검수와 확인</text>
+
+        <rect class="bx" x="20" y="44" width="160" height="62" rx="8"/>
+        <text class="t" x="34" y="70">작품 정보</text><text class="s" x="34" y="90">공식 DB·기사·영화제</text>
+        <rect class="bx pin" x="20" y="124" width="160" height="62" rx="8"/>
+        <rect class="ptag" x="138" y="116" width="36" height="17" rx="8.5"/><text class="ptx" x="156" y="128.5" text-anchor="middle">사람</text>
+        <text class="t" x="34" y="150">감상·관점</text><text class="s" x="34" y="170">감상.md (지어내지 않음)</text>
+        <rect class="bx" x="20" y="204" width="160" height="62" rx="8"/>
+        <text class="t" x="34" y="230">보도자료·스틸</text><text class="s" x="34" y="250">배급사 제공 (B2B 추가)</text>
+
+        <rect class="bx" x="215" y="104" width="165" height="102" rx="8"/>
+        <text class="t" x="229" y="130">조사 에이전트</text>
+        <text class="s" x="229" y="150">출처 5개 이상, 번호 표기</text>
+        <text class="s" x="229" y="168">스포·엇갈림 따로 표시</text>
+        <text class="m" x="229" y="192">researcher</text>
+
+        <rect class="bx core" x="410" y="84" width="160" height="142" rx="10"/>
+        <rect class="ptag" x="526" y="76" width="36" height="17" rx="8.5"/><text class="ptx" x="544" y="88.5" text-anchor="middle">사람</text>
+        <text class="t" x="424" y="112">메시지 1장</text>
+        <text class="s" x="424" y="134">핵심 메시지 · 톤</text>
+        <text class="s" x="424" y="152">키워드 · 금지어</text>
+        <text class="s" x="424" y="170">별점 · 관람 정보</text>
+        <text class="m" x="424" y="194">사람이 문구 확정</text>
+        <text class="m" x="424" y="210">모든 채널이 여기만 봄</text>
+
+        <rect class="bx" x="600" y="44" width="180" height="50" rx="8"/>
+        <text class="t" x="614" y="66">블로그 원고·썸네일</text><text class="m" x="614" y="84">movie-blog-review</text>
+        <rect class="bx" x="600" y="104" width="180" height="50" rx="8"/>
+        <text class="t" x="614" y="126">카드뉴스·캡션</text><text class="m" x="614" y="144">card-news</text>
+        <rect class="bx" x="600" y="164" width="180" height="50" rx="8"/>
+        <text class="t" x="614" y="186">릴스·숏폼</text><text class="m" x="614" y="204">shorts 에이전트 3개</text>
+        <rect class="bx" x="600" y="224" width="180" height="50" rx="8"/>
+        <text class="t" x="614" y="246">보도자료</text><text class="m" x="614" y="264">보도자료-양식 (예시 단계)</text>
+
+        <rect class="bx rev" x="815" y="74" width="165" height="102" rx="8"/>
+        <text class="t" x="829" y="100">검수 에이전트</text>
+        <text class="s" x="829" y="120">스포 · 사실 근거</text>
+        <text class="s" x="829" y="138">감상 날조 · 저작권 · 말투</text>
+        <text class="m" x="829" y="162">brand-reviewer (읽기만)</text>
+        <rect class="bx hum" x="815" y="196" width="165" height="62" rx="8"/>
+        <rect class="ptag" x="936" y="188" width="36" height="17" rx="8.5"/><text class="ptx" x="954" y="200.5" text-anchor="middle">사람</text>
+        <text class="t" x="829" y="222">사람 확인 → 발행</text>
+        <text class="s" x="829" y="242">마케터 · 감독 · 배급사</text>
+
+        <path class="ln" d="M180,75 C198,75 198,140 213,140" marker-end="url(#ar)"/>
+        <path class="ln" d="M180,155 L213,155" marker-end="url(#ar)"/>
+        <path class="ln" d="M180,235 C198,235 198,170 213,170" marker-end="url(#ar)"/>
+        <path class="ln" d="M380,155 L408,155" marker-end="url(#ar)"/>
+        <path class="ln" d="M570,130 C585,130 585,69 598,69" marker-end="url(#ar)"/>
+        <path class="ln" d="M570,145 C585,145 585,129 598,129" marker-end="url(#ar)"/>
+        <path class="ln" d="M570,170 C585,170 585,189 598,189" marker-end="url(#ar)"/>
+        <path class="ln" d="M570,185 C585,185 585,249 598,249" marker-end="url(#ar)"/>
+        <path class="ln" d="M780,69 C798,69 798,110 813,110" marker-end="url(#ar)"/>
+        <path class="ln" d="M780,129 L813,129" marker-end="url(#ar)"/>
+        <path class="ln" d="M780,189 C798,189 798,145 813,145" marker-end="url(#ar)"/>
+        <path class="ln" d="M780,249 C798,249 798,160 813,160" marker-end="url(#ar)"/>
+        <path class="ln" d="M897,176 L897,194" marker-end="url(#ar)"/>
+
+        <path class="loop" d="M897,258 L897,330 L490,330 L490,228" marker-end="url(#arp)"/>
+        <text class="lt" x="505" y="322">수정 요청 → 메시지 1장만 고침 → 전 채널 다시 생성</text>
+        <path class="loop" d="M980,140 C998,140 996,360 960,360 L490,360 L490,345" marker-end="url(#arp)" opacity=".55"/>
+        <text class="lt" x="505" y="378" opacity=".8">검수에서 걸린 표현 → 금지어로 추가</text>
+
+        <rect class="bx" x="20" y="300" width="360" height="104" rx="8"/>
+        <text class="t" x="34" y="326">기록 (작품마다 쌓임)</text>
+        <text class="s" x="34" y="348">작품장부: 어느 채널까지 끝났는지</text>
+        <text class="s" x="34" y="366">learnings: 걸린 시간·검수에서 배운 것</text>
+        <text class="s" x="34" y="384">reviews/: 검수 판정과 반영 기록</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="core"></i>모든 소재의 기준(새로 만든 부분)</span>
+      <span><i></i>이미 쓰고 있는 에이전트·스킬</span>
+      <span><i class="rev"></i>검수(파일을 고치지 않음)</span>
+      <span><i class="hum"></i>사람이 확인·결정 (사람 표시)</span>
+      <span><i class="loop"></i>수정이 돌아가는 길</span>
+    </div>
+    <p class="say30"><span>30초 설명</span>작품 자료와 운영자 감상을 넣으면 AI가 조사하고, 사람이 확정한 메시지 1장대로 블로그·카드뉴스·캡션·보도자료를 만든 뒤 AI가 검수하고 사람이 발행을 결정합니다. 수정은 메시지 1장만 고치면 전 채널로 다시 만들어지고, 검수에서 걸린 말은 금지어로 쌓입니다.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">지금까지 만든 것</span><h2>가설 말고 실제로 돌려 본 것</h2>
+      <p class="lede">개봉 전 독립 다큐 두 편(&lt;회생&gt;, &lt;공순이&gt;)을 서울독립영화제에서 보고, 이 구조로 블로그와 카드뉴스를 만들었습니다(2026-12-02).</p></div>
+    <div class="proof">
+      <div class="pf"><span class="num">13분</span><h3>&lt;공순이&gt; 두 채널</h3><small>조사·블로그 final·카드뉴스 7장·검수 반영까지, 끊지 않고 잰 시간. 감상 쓰는 5분 포함</small></div>
+      <div class="pf"><span class="num">18건</span><h3>검수가 잡은 문제</h3><small>세 편에서 brand-reviewer가 "반드시 고칠 것"으로 올린 항목 (회생 6, 공순이 5, 트로피 7). 모두 발행 전에 고침</small></div>
+      <div class="pf"><span class="num">33초</span><h3>실제 파일 수정 반영</h3><small>&lt;트로피&gt; 메시지 1장에서 "딸의 트로피"를 "소희의 트로피"로 한 단어 바꾼 뒤, 블로그 썸네일, 블로그 final, 카드뉴스 6장, 캡션, 업로드 폴더까지 다시 만든 시간. 옛 문구 남은 곳 0건</small></div>
+      <div class="pf"><span class="num">6곳</span><h3>한 단어 수정의 범위</h3><small>핵심 메시지 한 단어를 바꾸면 함께 고쳐야 하는 소재 수 (보도자료 포함 채널 소재 7개 중). <a href="#demo" data-view="demo">원시트 데모</a>에서 직접 바꿔 볼 수 있음</small></div>
+    </div>
+    <div class="catches">
+      <h3>검수가 반복해서 잡은 것 = 금지어와 검수 기준의 근거</h3>
+      <ul>
+        <li><b>근거 없는 관람평 단정</b>: "객석에서 웃음이 자주 터집니다"처럼 본 것처럼 쓴 문장 → 출처를 밝히거나 지움</li>
+        <li><b>결말을 암시하는 말</b>: "끝내", "결국" → 두 편 모두에서 나와 금지어로 올림</li>
+        <li><b>감상을 사실로 바꾼 문장</b>: "~하는 느낌"을 "~해요"로 단정 → 운영자 원문 뜻으로 되돌림</li>
+        <li><b>사실 오류</b>: 이장이 지어 준 이름은 '공순'인데 '공순이'로 씀 → 출처대로 고침</li>
+        <li><b>관점이 실린 말</b>: "조국에서 받은 훈장", 재일코리안을 "북한 사람들"로 부르기 → 사실에 맞는 말로 바꾸고 금지어로 올림</li>
+        <li><b>스포일러로 이어지는 장면</b>: 운영자가 고른 "기억에 남는 장면"이 후반부 → 원고에서 빼고 운영자에게 확인</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">같이 디벨롭할 것</span><h2>다음 2주, 가설을 사실로</h2>
+      <p class="lede">표시: <span class="who me">나</span> 직접 해야 하는 일 · <span class="who ai">AI</span> Claude와 만드는 일 · <span class="who both">같이</span> 내가 재료를 주고 AI가 정리</p></div>
+    <div class="road">
+      <div class="step">
+        <span class="when">1주차 · 검증</span><h3>진짜 마케터의 하루로 확인</h3>
+        <ul>
+          <li><span class="who me">나</span><span>마케터 1명 인터뷰: 개봉 전 가장 바쁜 주, 가장 많이 다시 하는 일, 수정 요청이 오는 경로</span></li>
+          <li><span class="who ai">AI</span><span><a href="#iv" data-view="iv">인터뷰 질문지와 기록 틀</a> (작성 완료), 인터뷰 뒤 감정 곡선 다시 그리기</span></li>
+          <li><span class="who ai">AI</span><span>기사·채용공고 20개 2차 조사로 가설 1차 점검 (완료: H3 지지, H1·H2 애매, H4 확인 불가)</span></li>
+          <li><span class="who both">같이</span><span>세 번째 측정 완료(&lt;트로피&gt; 약 14분). 회생은 점심 공백이 끼어 따로 두고, 끊지 않고 잰 두 편 평균 약 13~14분</span></li>
+        </ul>
+      </div>
+      <div class="step">
+        <span class="when">2주차 · 제품</span><h3>데모를 실제 생성으로</h3>
+        <ul>
+          <li><span class="who ai">AI</span><span>message.md(메시지 1장) 양식 추가, &lt;트로피&gt;에서 처음 사용, 블로그·카드뉴스 스킬과 주말 루틴이 이 파일을 먼저 읽도록 반영 (완료)</span></li>
+          <li><span class="who ai">AI</span><span>데모에 실제 AI 재작성 추가, 바뀐 곳·금지어 표시 유지 (완료)</span></li>
+          <li><span class="who both">같이</span><span>검수에서 걸린 표현을 금지어 목록으로 쌓기</span></li>
+          <li><span class="who ai">AI</span><span>보도자료 채널 추가 (완료): 양식, &lt;공순이&gt; 예시 보도자료, 데모에 제목·리드 칸</span></li>
+        </ul>
+      </div>
+      <div class="step">
+        <span class="when">마무리 · 보여 주기</span><h3>제출할 수 있는 모양으로</h3>
+        <ul>
+          <li><span class="who ai">AI</span><span>GitHub 포트폴리오 README 초안 (작성 완료)</span></li>
+          <li><span class="who me">나</span><span>README를 포트폴리오 저장소에 올리기, 두 페이지 공유 켜기</span></li>
+          <li><span class="who both">같이</span><span><a href="#pitch" data-view="pitch">3분 발표</a> (완료): 짜증 모먼트 → 데모 시연 → 측정 숫자 → 구조</span></li>
+          <li><span class="who me">나</span><span>운영 중인 블로그·인스타 링크를 증빙으로 붙이기</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+<div id="v-mat" class="view-pane" role="tabpanel" hidden>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">① 발표 재료 · K-뉴딜 아카데미 · CJ올리브네트웍스 AX Native Bootcamp 1기(대전) · 2026.12</span>
+  <h1>영화 개봉 마케팅 소재 일괄 생성·수정 지원</h1>
+  <p class="lede">원시트(One Sheet) 프로젝트의 발표 재료입니다. 이 프로젝트를 처음 보는 실무자가 궁금한 세 가지, 진짜 문제인가 / 진짜 돌아가는가 / 이 사람이 한 일인가에 맞춰 A~E로 정리했습니다.</p>
+  <div class="legend"><span><b>가정</b> 실제 사용자를 만나 확인하지 않은 내용</span><span><b>(확인 필요)</b> 자료에 근거가 없는 내용</span><span><b>추정</b> 직접 재지 않고 계산한 값</span></div>
+  <nav class="toc" aria-label="목차"><a href="#a"><b>A</b>한눈에</a><a href="#b"><b>B</b>누가, 언제 겪는 문제인가</a><a href="#c"><b>C</b>만든 것</a><a href="#d"><b>D</b>결과와 한계</a><a href="#e"><b>E</b>내가 한 일</a><a href="#check">확인 목록</a></nav>
+</header>
+<section id="a"><div class="sh"><span class="letter">A</span><h2>한눈에</h2></div>
+<div class="sub"><h3>한 줄 소개 (누구의 / 어떤 문제를 / 무엇으로 푼다, 50자 이내)</h3>
+<p class="big pick">배급사 마케터의 카피 수정 반복을 메시지 1장과 AI 에이전트로 줄인다</p>
+<div class="tw"><table class=""><thead><tr><th>안</th><th>한 줄 소개</th><th>글자 수</th></tr></thead><tbody>
+<tr><td>1 (추천)</td><td>배급사 마케터의 카피 수정 반복을 메시지 1장과 AI 에이전트로 줄인다</td><td>39자</td></tr>
+<tr><td>2</td><td>소규모 배급사 마케터의 채널별 소재 재작업을 기준 문서 1장과 AI로 푼다</td><td>41자</td></tr>
+<tr><td>3</td><td>영화 마케터의 카피 한 줄 수정을 AI 에이전트로 전 채널에 한 번에 반영한다</td><td>43자</td></tr>
+</tbody></table></div>
+<ul><li><b>추천 이유:</b> 1안. 가장 짧고, 기사 조사에서 근거가 가장 강했던 &quot;수정 요청이 반복된다&quot;를 그대로 담음</li><li><b>용어:</b> 메시지 1장(message.md: 핵심 문구·톤·금지어를 한 장에 적은 기준 문서), AI 에이전트(특정 일을 맡아 스스로 처리하는 AI 작업 단위)</li></ul>
+</div><div class="sub"><h3>전체 요약 5줄</h3>
+<div class="tw"><table class=""><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>문제</td><td>소규모 배급사 마케터는 카피 한 단어가 바뀌면 블로그·카드뉴스·캡션·보도자료 소재를 하나씩 다시 고친다 (가정, 기사·채용공고 20개로 일부 확인)</td></tr>
+<tr><td>만든 것</td><td>메시지 1장을 기준으로 조사·채널 소재·검수 AI 에이전트가 소재를 만들고, 수정은 메시지 1장에서 한 번에 반영하는 작업 흐름 + 웹 데모</td></tr>
+<tr><td>결과</td><td>실제 관람작 3편으로 측정: 블로그+카드뉴스 한 편 약 13~14분, 한 단어 수정 전 채널 반영 33초, 검수가 발행 전 문제 18건 발견</td></tr>
+<tr><td>안 된 것</td><td>실제 배급사 마케터 검증 없음(인터뷰 전). 보도자료는 연습용 예시 단계. 데모의 AI 결과는 누를 때마다 달라 사람 확인이 필요</td></tr>
+<tr><td>내가 한 일</td><td>문제·대상 선정, 작업 흐름과 규칙 설계, 작품 관람·감상·별점, 결과물 판단과 수정 지시, 측정. 글·이미지·코드 작성은 AI(Claude Code)</td></tr>
+</tbody></table></div>
+</div></section>
+<section id="b"><div class="sh"><span class="letter">B</span><h2>누가, 언제 겪는 문제인가</h2></div>
+<div class="sub"><h3>퍼소나 (가정)</h3><p class="note">실제 사용자를 만나지 않고 채용공고·운영 경험·기사로 세웠습니다.</p>
+<div class="tw"><table class=""><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>이름(가명)</td><td>한서윤, 29세</td></tr>
+<tr><td>하는 일</td><td>독립·예술영화 수입배급사 마케터 2년 차. 2~3명 팀에서 배급·기획을 함께 맡음 (팀 인원은 확인 필요)</td></tr>
+<tr><td>처한 상황</td><td>한 달에 개봉작 1~2편. 개봉 2주 전부터 블로그·인스타 카드뉴스·캡션·보도자료·숏폼(짧은 세로 영상)을 동시에 준비</td></tr>
+<tr><td>이루려는 것</td><td>핵심 메시지 하나가 모든 채널에 같은 톤으로 나가고, 남는 시간에 매체·극장과 더 소통하기</td></tr>
+<tr><td>지금 쓰는 방법</td><td>블로그·카드뉴스·캡션은 포토샵·캔바로 직접 만들고, 포스터·예고편·보도자료는 홍보대행사·포스터사·예고편사에 방향을 주고 맡김. 구글 시트, 카카오톡 단체방, ChatGPT 가끔 (가정. 인하우스와 외주가 섞인다는 근거는 인디그라운드 강의·유통배급 Q&A북)</td></tr>
+<tr><td>가장 답답한 점</td><td>승인하는 사람(대표·해외 권리자·감독)이 여럿이라 문구가 자주 바뀌고, 바뀔 때마다 전 채널을 다시 고침</td></tr>
+</tbody></table></div>
+<p class="note">근거: 기사·채용공고 20개 점검 결과 "수정 요청이 여러 곳에서 온다"는 지지, "가장 힘든 단계는 검수와 수정"은 애매, "카피 수정의 연쇄"와 "기준 문서가 없다"는 공개 자료로 확인 불가.</p></div>
+<div class="sub"><h3>퍼소나의 시간표 (가정)</h3><p class="note">단위: 개봉 전 일주일(D-7~D-1, D-day = 개봉일). 수정 요청과 업로드 준비가 개봉 직전에 겹치는 문제라 하루보다 길고 한 달보다 촘촘한 단위가 맞습니다.</p>
+<div class="tw"><table class=""><thead><tr><th>날짜</th><th>하는 일</th><th>그때 겪는 불편</th><th>크기</th></tr></thead><tbody>
+<tr><td>D-7</td><td>카드뉴스·블로그 원고·보도자료 마무리</td><td>채널마다 크기·글자 수가 달라 같은 내용을 여러 번 만듦</td><td><span class="tg mid">중</span></td></tr>
+<tr><td>D-6</td><td>대표·해외 권리자에게 검토 요청</td><td>회신이 메신저·메일로 흩어짐</td><td><span class="tg mid">중</span></td></tr>
+<tr class="hot"><td>★ D-5 화요일 밤 10시 40분</td><td>&quot;메인 카피 한 단어만 바꿔 주세요&quot; 요청 받음</td><td>그 단어가 든 소재를 다시 열어 고치고 저장·캡처 (내 계정 실측 6곳. 배급사라면 소재 10곳·업체 5곳으로 가정)</td><td><span class="tg hi">상</span></td></tr>
+<tr><td>D-4</td><td>고친 소재 다시 검수하고 전달</td><td>바뀐 곳과 옛 문구가 남은 곳을 하나씩 대조</td><td><span class="tg mid">중</span></td></tr>
+<tr><td>D-3</td><td>시사회·매체 대응</td><td>소재 수정과 현장 일정이 겹침</td><td><span class="tg mid">중</span></td></tr>
+<tr><td>D-2</td><td>SNS 업로드 예약</td><td>옛 문구가 남은 소재가 없는지 다시 확인</td><td><span class="tg mid">중</span></td></tr>
+<tr><td>D-1</td><td>개봉 전 최종 점검</td><td>늦은 수정 요청이 오면 D-5가 반복됨</td><td><span class="tg lo">하</span></td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>고객 여정 지도 (가정)</h3>
+<div class="tw"><table class=""><thead><tr><th>단계</th><th>사용자가 하는 일</th><th>지금 도구·방법</th><th>불편한 점</th><th>고쳤나</th></tr></thead><tbody>
+<tr><td>1. 개봉 확정</td><td>수입사·해외 세일즈사에서 스틸·자료 받기</td><td>메일·드라이브·단체방</td><td>자료가 흩어짐</td><td><span class="tg part">일부</span></td></tr>
+<tr><td>2. 타깃 관객 정하기</td><td>비슷한 영화 관객 떠올리기</td><td>감·기억</td><td>근거가 약함</td><td><span class="tg no">X</span></td></tr>
+<tr><td>3. 핵심 메시지</td><td>카피 후보 쓰고 팀장과 고르기</td><td>문서·카카오톡</td><td>채널마다 문구가 조금씩 달라짐</td><td><span class="tg ok">O</span></td></tr>
+<tr><td>4. 채널별 소재 제작</td><td>블로그·카드뉴스·캡션·보도자료 제작</td><td>포토샵·캔바 + 외주 업체</td><td>같은 내용을 포맷만 바꿔 여러 번 제작</td><td><span class="tg ok">O</span></td></tr>
+<tr><td>5. 검수와 수정</td><td>피드백 반영해 전 채널 수정</td><td>손으로 하나씩</td><td>문구 하나가 전 채널 재작업으로 번짐</td><td><span class="tg ok">O</span></td></tr>
+<tr><td>6. 배포와 이벤트</td><td>업로드, 시사회, 매체 대응</td><td>각 채널 직접</td><td>일이 한꺼번에 몰림</td><td><span class="tg no">X</span></td></tr>
+<tr><td>7. 성과 정리</td><td>반응·관객 수 모아 보고</td><td>시트</td><td>바빠서 건너뜀</td><td><span class="tg no">X</span></td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>내가 고친 단계</h3>
+<ul><li><b>3. 핵심 메시지 (O)</b> 전: 카피 후보가 문서·대화에 흩어져 채널마다 문구가 달라짐 → 후: 메시지 1장에 핵심 문구·톤·금지어를 고정하고 모든 채널이 여기서만 가져옴</li><li><b>4. 채널별 소재 제작 (O)</b> 전: 채널마다 따로 작성 → 후: 작품명과 감상을 넣으면 블로그·카드뉴스·캡션이 함께 나옴 (보도자료는 예시 단계)</li><li><b>5. 검수와 수정 (O)</b> 전: 한 단어 수정에 소재 6곳(내 계정 실측)을 손으로 고침. 배급사라면 소재 10곳과 업체 5곳(가정) → 후: 메시지 1장만 고치면 전 채널 재생성 33초, 검수 에이전트가 금지어·스포·근거를 판정</li><li><b>1. 개봉 확정이 &quot;일부&quot;인 이유:</b> 공개 자료(영화 DB·영화제·기사)만 자동으로 모음. 배급사가 받는 내부 자료는 다루지 않음</li><li><b>X인 이유:</b> 2단계는 관객 분석 기능이 있으나 이번 측정 범위에서 쓰지 않음. 6단계 업로드는 사람이 직접(계정 권한). 7단계는 성과 데이터가 없어 손대지 못함</li></ul>
+</div></section>
+<section id="c"><div class="sh"><span class="letter">C</span><h2>만든 것</h2></div>
+<div class="sub"><h3>입력 → 처리 → 출력</h3>
+<ul><li><b>입력:</b> 작품 정보(KMDb 한국영화데이터베이스·영화제 작품 페이지·기사), 운영자 감상(감상.md), 공식 스틸</li><li><b>처리 1:</b> 조사 에이전트(researcher)가 출처 번호를 단 조사 자료(research.md)를 만들고, 스포일러·엇갈리는 정보를 따로 표시</li><li><b>처리 2:</b> 메시지 1장(message.md)을 기준으로 블로그 스킬(movie-blog-review)·카드뉴스 스킬(card-news)이 소재를 만듦. 스킬 = 업무 인수인계서처럼 규칙을 적은 파일</li><li><b>처리 3:</b> 검수 에이전트(brand-reviewer)가 판정만 내고, 사람이 고칠지 결정</li><li><b>출력:</b> 블로그 원고·HTML, 카드뉴스 PNG 6~7장, 인스타 캡션, 보도자료 예시, 웹 데모(Claude가 채널별로 다시 쓰는 기능 포함). 도구: Claude Code</li></ul>
+</div><div class="sub"><h3>작동하는 기능 3개</h3>
+<div class="tw"><table class=""><thead><tr><th>기능</th><th>무엇을 넣으면</th><th>무엇이 나온다</th><th>여정 단계</th></tr></thead><tbody>
+<tr><td>① 소재 한 번에 만들기</td><td>작품명 + 운영자 감상</td><td>블로그 글, 썸네일, 카드뉴스 6~7장, 캡션 (한 편 약 13~14분)</td><td>3, 4</td></tr>
+<tr><td>② 한 단어 일괄 수정</td><td>메시지 1장(핵심 메시지·타이틀·개봉 문구·금지어 칸)에서 바꾼 문구 + 요청한 곳</td><td>소재 10곳 재생성(포스터 카피·예고편 엔드 카드·예매처 소개 포함, 데모), 바뀐 곳 노란 표시, 옛 문구 0건 확인, 업체별 요청서 5종(온라인 대행사·홍보대행사·포스터사·예고편사·예매처), 변경 기록 · 발표 데모 1·2·4단계</td><td>3, 5</td></tr>
+<tr><td>③ 발행 전 검수</td><td>완성된 블로그 글·카드·캡션</td><td>&quot;통과 / 수정 후 통과&quot; 판정과 고칠 문장 제안 (스포·사실 근거·감상 날조·금지어). 수정 요청에 금지어가 섞이면 빨간 표시와 함께 요청서·변경 기록에 보류 · 발표 데모 3단계</td><td>5</td></tr>
+</tbody></table></div>
+<p><b>사람이 결정하는 지점:</b> 감상·별점은 사람만 쓴다. 검수 판정을 보고 고칠지, 문구를 확정할지, 발행할지는 사람이 결정한다.</p></div></section>
+<section id="d"><div class="sh"><span class="letter">D</span><h2>결과와 한계</h2></div>
+<div class="sub"><h3>결과 숫자</h3>
+<div class="tw"><table class=""><thead><tr><th>무엇</th><th>숫자</th><th>비교 대상</th><th>잰 방법</th></tr></thead><tbody>
+<tr><td>블로그+카드뉴스 한 편 작업 시간</td><td>약 13~14분 (공순이 13분, 트로피 14분, 감상 쓰는 5분 포함)</td><td>이전 어림잡아 1~2시간 (운영자 기억)</td><td>직접 잼 (대화 기록 시각) / 비교 대상은 추정</td></tr>
+<tr><td>한 단어 수정을 전 채널에 반영</td><td>33초, 옛 문구 남은 곳 0건</td><td>이전 10~20분 (운영자 대략값: 원시트 없이 AI와 소재를 하나씩 고칠 때)</td><td>직접 잼 (1회) / 비교 대상은 추정</td></tr>
+<tr><td>검수가 발행 전 잡은 문제</td><td>18건 (3편 중 3편 모두에서 발견, 모두 수정)</td><td>회생 6 · 공순이 5 · 트로피 7</td><td>직접 셈 (검수 기록)</td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>강사와 상의할 추정안</h3>
+<div class="tw"><table class=""><thead><tr><th>무엇</th><th>추정값</th><th>계산에 쓴 가정</th><th>범위</th></tr></thead><tbody>
+<tr><td>한 편 작업 시간 단축</td><td>약 4~9배 빨라짐</td><td>이전 60~120분(운영자 기억) ÷ 이후 13~14분(실측)</td><td>4.3~9.2배</td></tr>
+<tr><td>한 단어 수정 단축</td><td>약 18~36배 빨라짐</td><td>이전 10~20분(운영자 대략값) ÷ 이후 33초(실측 1회)</td><td>18~36배</td></tr>
+<tr><td>배급사 마케터 기준 수정 시간</td><td>(비움)</td><td>소재 수 × 소재당 수정 시간 (실제 마케터 값 필요)</td><td>(확인 필요)</td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>안 된 것·한계</h3>
+<ul><li><b>실제 사용자 검증 없음:</b> 퍼소나·시간표·여정 지도는 가정. 기사 20개로 점검했지만 실제 마케터를 만나지 못했고, 수정이 번지는 곳은 내 계정 실측 6곳이고, 발표의 “소재 10곳·업체 5곳”은 배급사 채널을 더한 데모 기준(가정)</li><li><b>해 봤는데 안 된 것 (사진 자동 수집):</b> 스틸을 번호로 짐작해 받았더니 3장이 다른 영화였고, 포스터를 잘라 카드 배경으로 쓴 것은 어색해 폐기. 지금은 작품 페이지에서 실제 이미지 주소를 확인하고 받은 뒤 모아서 눈으로 확인</li></ul>
+</div></section>
+<section id="e"><div class="sh"><span class="letter">E</span><h2>내가 한 일</h2></div>
+<div class="sub"><h3>내가 내린 결정 3개</h3>
+<div class="tw"><table class=""><thead><tr><th>종류</th><th>A 대신 B</th><th>이유 C</th></tr></thead><tbody>
+<tr><td>주제·대상</td><td>개인 블로거(B2C, 일반 소비자) 대신 소규모 배급사 마케터(B2B, 기업 고객)</td><td>내 계정에는 수정 요청·마감이 없어 고통이 약함. 같은 흐름을 가장 아프게 겪는 사람을 골랐음</td></tr>
+<tr><td>데이터·검증 방법</td><td>가짜 예시 데모 대신 실제 관람작 3편으로 발행 파일을 만들며 시간 측정</td><td>&quot;진짜 돌아가는가&quot;를 실제 파일과 시각 기록으로 보이려고</td></tr>
+<tr><td>도구·구조</td><td>채널마다 따로 쓰기 대신 메시지 1장을 기준 문서로 두고, 검수는 만든 에이전트가 아닌 별도 검수 에이전트에</td><td>수정할 곳을 한 곳으로 줄이고(33초), AI가 쓴 글을 다른 AI와 사람이 한 번 더 보게 하려고</td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>내가 한 것 / AI 도구가 한 것</h3>
+<div class="tw"><table class=""><thead><tr><th>나</th><th>AI 도구 (Claude Code)</th></tr></thead><tbody>
+<tr><td>대상·문제 선정(B2B 전환), 퍼소나 방향</td><td>조사(출처 수집·정리), 원고·카드뉴스·캡션·보도자료 작성</td></tr>
+<tr><td>스킬·에이전트의 규칙과 작업 흐름 설계 (파일 작성은 AI)</td><td>썸네일·카드 이미지 제작, 페이지·데모 코드</td></tr>
+<tr><td>작품 선정·관람, 감상·별점</td><td>검수 판정 (스포·사실 근거·금지어)</td></tr>
+<tr><td>사진 출처 지정(KMDb·영화제 사이트), 결과물 판단과 수정 지시 (포스터 크롭 거절, 표지 문구 삭제, 부정 표현 완화, &quot;소희의 트로피&quot; 확정)</td><td>측정 시각 계산, 기사 20개 2차 조사, 문서 초안</td></tr>
+<tr><td>데모 AI 재작성 직접 시험, 최종 확인과 발행</td><td>—</td></tr>
+</tbody></table></div>
+</div><div class="sub"><h3>다음에 할 일 1개</h3>
+<p class="pick">현직 소규모 배급사 마케터 1명 인터뷰(질문지 준비됨). 가정인 시간표·여정 지도를 확인하고, 카피 한 줄이 몇 곳으로 번지는지, 기준 문서가 있는지 확인합니다. D의 "실제 사용자 검증 없음"과 이어집니다.</p></div>
+<div class="sub"><h3>배운 곳</h3>
+<div class="tw"><table class=""><thead><tr><th>방법</th><th>내 프로젝트에서 쓴 곳</th><th>배운 날과 수업 내용</th></tr></thead><tbody>
+<tr><td>퍼소나, 고객 여정 지도, 페인포인트(고객이 불편을 겪는 지점)</td><td>B</td><td>10/27 기획 기초 · 11/3 고객 페르소나 · 11/9 고객 여정 지도 분석</td></tr>
+<tr><td>불편을 시간·장소가 보이는 장면으로 쓰기, 시간표로 넓히기</td><td>B 시간표의 ★</td><td>11/10~12 퍼소나 분석 · 12/2~3 발표 준비 워크플로우</td></tr>
+<tr><td>교차검증(숫자·출처 확인), 출처 등급 나누기</td><td>B 근거, D 숫자</td><td>10/27 교차검증 · 10/28 출처 등급</td></tr>
+<tr><td>한 줄 정체성(한 줄로 정의하기)</td><td>A</td><td>11/3</td></tr>
+<tr><td>업무 워크플로우, 스킬 파일, 에이전트 구조도</td><td>C</td><td>11/4 · 11/6 · 11/10~12</td></tr>
+<tr><td>MVP(최소 기능 제품) 만들기, 발표 대본·시연 영상</td><td>C 데모, 발표</td><td>11/16~18 · 10/29~30 피칭 스크립트 · 12/2~3</td></tr>
+</tbody></table></div>
+</div></section>
+<section id="check"><div class="sh"><h2>내가 확인할 목록</h2></div><div class="checks">
+<div><h3>(확인 필요)</h3><ul><li>퍼소나 팀 인원(2~3명)과 겸직 범위</li><li>배급사 마케터 기준 수정 시간</li><li>배운 곳 표의 날짜가 내 기억과 맞는지</li><li>발표자 이름</li></ul></div>
+<div><h3>가정</h3><ul><li>퍼소나 전체, 시간표(D-7~D-1), 고객 여정 지도 7단계</li><li>"카피 한 단어가 6곳으로 번진다"는 내 계정 실측, "소재 10곳·업체 5곳"은 데모 기준 가정</li><li>지금 쓰는 도구(포토샵·캔바·시트·카카오톡·ChatGPT)</li></ul></div>
+<div><h3>강사와 상의할 것</h3><ul><li>추정 배수(약 4~9배, 약 18~36배)를 발표에 써도 되는지</li><li>비교 대상(1~2시간, 10~20분)이 기억·대략값인데 어떻게 표시할지</li><li>실측이 3편·수정 1회뿐인 점을 어떻게 말할지</li></ul></div>
+</div></section></div>
+</div>
+<div id="v-iv" class="view-pane" role="tabpanel" hidden>
+<div class="wrap">
+  
+  <header>
+    <span class="eyebrow">원시트 · 퍼소나 검증 인터뷰 · 30분</span>
+    <h1>마케터 인터뷰 질문지</h1>
+    <p class="lede">포트폴리오의 퍼소나(소규모 수입·배급사 마케터)와 여정 지도는 아직 가설입니다. 실제 마케터 한 명과 30분 이야기해서 네 가지 가설이 맞는지, 감정 곡선의 가장 낮은 곳이 어디인지 확인합니다. 원시트 데모는 마지막 2분에만 보여 줍니다.</p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">확인할 것</span><h2>가설 네 개</h2></div>
+    <div class="hyp">
+      <div class="box"><span class="tag">H1 · 가장 힘든 단계</span><b>개봉 전 가장 힘든 단계는 소재 제작이 아니라 검수와 수정이다</b><span class="check">맞으면: 질문 3-1, 3-2에서 수정 이야기가 먼저 나온다</span></div>
+      <div class="box"><span class="tag">H2 · 수정의 번짐</span><b>카피 한 곳을 고치면 여러 채널 소재를 따로 다시 고쳐야 한다</b><span class="check">맞으면: 한 번 수정에 손대는 파일·소재가 3개 이상</span></div>
+      <div class="box"><span class="tag">H3 · 수정 요청 경로</span><b>수정 요청은 대표, 해외 판권사, 감독, 외부 파트너 등 여러 곳에서 온다</b><span class="check">맞으면: 요청하는 사람이 2곳 이상, 경로가 메신저·메일로 흩어짐</span></div>
+      <div class="box"><span class="tag">H4 · 기준 문서</span><b>모든 채널이 함께 보는 메시지 기준 문서가 따로 없다</b><span class="check">맞으면: 톤·금지어가 사람 머릿속이나 지난 소재에만 있다</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">인터뷰 전</span><h2>준비</h2></div>
+    <div class="cols">
+      <div class="box">
+        <h3>누구와</h3>
+        <ul>
+          <li>독립·예술영화 수입배급사 또는 소규모 배급사 마케터</li>
+          <li>최근 1년 안에 개봉작을 직접 맡아 본 사람 (연차 1~5년이면 가장 가까움)</li>
+          <li>찾을 곳: 영화제 GV·관객 행사에서 만난 배급사, 부트캠프 동기·강사 지인, 링크드인, 씨네21 채용 게시판의 회사</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>어떻게</h3>
+        <ul>
+          <li>30분, 화상 또는 카페. 시작할 때 녹음과 메모 동의 받기</li>
+          <li>회사 이름·작품 이름은 쓰지 않는다고 미리 말하기</li>
+          <li>작은 감사 표시(커피 쿠폰 등) 준비</li>
+          <li>최근 개봉작 하나를 정해 와 달라고 부탁하기 (질문 2에서 따라감)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box avoid">
+      <h3>하지 않을 말</h3>
+      <ul>
+        <li>"수정이 제일 힘드시죠?" <span>→ 답을 정해 주는 질문. "어떤 일이 가장 손이 많이 가요?"로 묻기</span></li>
+        <li>"이런 툴 있으면 쓰시겠어요?" <span>→ 대부분 예의상 "네". 데모 반응은 행동으로 묻기(질문 5-2)</span></li>
+        <li>처음부터 원시트 설명하기 <span>→ 마지막 2분까지 아껴 두기</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">진행 순서</span><h2>질문</h2>
+      <p class="lede"><b>핵심</b> 표시는 시간이 모자라도 꼭 묻습니다. 회색 줄은 답이 짧을 때 이어 묻는 꼬리 질문입니다.</p></div>
+
+    <div class="part">
+      <header><h3>0 · 인사와 동의</h3><span class="min">2분</span></header>
+      <ul class="qs">
+        <li class="q"><b>"영화 마케터가 개봉 준비를 실제로 어떻게 하는지 배우고 싶어서 연락드렸어요. 정답은 없고, 최근 경험을 그대로 들려주시면 돼요."</b><span class="follow">녹음해도 될까요? 회사와 작품 이름은 쓰지 않을게요.</span></li>
+      </ul>
+    </div>
+
+    <div class="part">
+      <header><h3>1 · 일과 팀</h3><span class="min">5분</span></header>
+      <ul class="qs">
+        <li class="q"><b>1-1. 마케팅팀은 몇 명이고, 그중 어떤 일을 맡고 계세요?</b><span class="follow">보도자료, SNS, 카드뉴스, 예고편, 이벤트 중 직접 만드는 것과 외부에 맡기는 것은?</span><span class="why">퍼소나의 팀 규모(3명)와 역할 확인</span></li>
+        <li class="q"><b>1-2. 한 해에 몇 편을 개봉시키고, 동시에 몇 편까지 겹치나요?</b><span class="follow">마케팅 말고 배급·수입·SNS 운영도 같이 맡으세요?</span><span class="why">바쁜 시기의 크기, 겸직 범위 (채용공고에 겸직 공고 있음)</span></li>
+      </ul>
+    </div>
+
+    <div class="part">
+      <header><h3>2 · 최근 개봉작 하나 따라가기</h3><span class="min">10분</span></header>
+      <ul class="qs">
+        <li class="q core"><b>2-1. 개봉 전 가장 바빴던 주는 언제였고, 그 주에 무슨 일이 있었어요?</b><span class="follow">D-몇 일쯤이었나요? 그 주 하루를 시간 순서로 말해 주실 수 있어요?</span><span class="why">감정 곡선 최저점 위치 (H1)</span></li>
+        <li class="q"><b>2-2. 개봉이 확정된 날부터 개봉 다음 주까지, 어떤 순서로 일이 진행됐어요?</b><span class="follow">아래 기록 틀의 7단계(개봉 확정 ~ 성과 정리)를 보여 주고, 빠진 단계나 순서가 다른 곳을 고쳐 달라고 하기</span><span class="why">여정 지도 단계 검증</span></li>
+        <li class="q"><b>2-3. 그 작품의 핵심 문구(카피)는 어떻게 정해졌어요? 누가 최종 결정했어요?</b><span class="follow">정한 뒤에 바뀐 적이 있었나요? 몇 번이요?</span><span class="why">H3, H4</span></li>
+      </ul>
+    </div>
+
+    <div class="part">
+      <header><h3>3 · 수정과 검수</h3><span class="min">8분</span></header>
+      <ul class="qs">
+        <li class="q core"><b>3-1. 가장 많이 다시 하는 일은 뭐예요?</b><span class="follow">왜 다시 하게 돼요? 마지막으로 그 일을 다시 한 게 언제였어요?</span><span class="why">H1, H2</span></li>
+        <li class="q core"><b>3-2. 수정 요청은 누구에게서, 어떤 경로로 와요?</b><span class="follow">대표, 해외 판권사, 감독, 극장, 외부 디자이너 중 누구? 메신저, 메일, 회의 중 어디로? 외화라면 해외 제작사·세일즈사가 한국판 포스터·카피를 승인하나요, 며칠 걸리나요?</span><span class="why">H3: 기사로는 대형 배급사 사례만 확인. 소규모 수입사·해외 승인 절차는 미확인</span></li>
+        <li class="q"><b>3-3. 문구 하나가 바뀌면, 그걸 반영하려고 몇 군데를 고쳐야 했어요?</b><span class="follow">실제로 고친 파일·소재를 떠올려 하나씩 세어 주실 수 있어요? 누가 고쳤어요(직접, 디자이너, 대행사)? 시간은 얼마나 걸렸어요?</span><span class="why">H2: 데모의 "6곳"과 비교할 실제 숫자. 기사에 직접 증언 없음</span></li>
+        <li class="q"><b>3-4. 소재가 나가기 전에 누가, 무엇을 확인해요? 확인에서 자주 걸리는 건 뭐예요?</b><span class="follow">오타, 사실 오류, 스포일러, 표기 규칙, 저작권 중 어느 쪽이 많아요?</span><span class="why">검수 에이전트 기준 검증</span></li>
+      </ul>
+    </div>
+
+    <div class="part">
+      <header><h3>4 · 도구와 기준</h3><span class="min">3분</span></header>
+      <ul class="qs">
+        <li class="q"><b>4-1. 톤이나 쓰면 안 되는 표현을 팀이 어디에 정리해 두나요?</b><span class="follow">없다면, 새로 온 사람이나 외부 파트너는 그걸 어떻게 알아요? 채용공고의 "메시지 관리"는 실제로 무엇을 하는 일이에요?</span><span class="why">H4: 공개 자료로 확인 불가</span></li>
+        <li class="q"><b>4-2. AI 도구를 업무에 써 보셨어요? 어디에 쓰고, 어디에서 멈췄어요?</b><span class="follow">안 쓴다면 이유는요? (품질, 해외 권리자 규정, 회사 방침)</span><span class="why">채용공고 중 AI를 명시한 곳은 1곳뿐. 도입 장벽 확인</span></li>
+      </ul>
+    </div>
+
+    <div class="part">
+      <header><h3>5 · 마무리와 데모</h3><span class="min">2분</span></header>
+      <ul class="qs">
+        <li class="q"><b>5-1. 개봉 준비에서 딱 하나를 없앨 수 있다면 뭘 없애고 싶어요?</b></li>
+        <li class="q"><b>5-2. (원시트 데모를 보여 주고 "D-5 카피 한 단어 수정" 버튼 누르기) 지난 작품 때 이게 있었다면, 어느 순간에 썼을까요? 안 썼다면 왜일까요?</b><span class="follow">이걸 쓰려면 누구의 허락이 필요해요?</span></li>
+        <li class="q"><b>"오늘 이야기 정말 도움이 됐어요. 정리한 뒤 궁금한 게 생기면 한 번만 더 여쭤봐도 될까요?"</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">인터뷰 중·후</span><h2>감정 곡선 다시 그리기</h2>
+      <p class="lede">질문 2-2를 할 때 이 7단계를 보여 주고, 단계마다 힘든 정도를 1(편함)~5(가장 힘듦)로 매겨 달라고 합니다. 지금 페이지의 가설은 "검수와 수정"이 5점입니다.</p></div>
+    <div class="curve">
+      <table>
+        <thead><tr><th>단계</th><th>힘든 정도 (1~5)</th><th>그 단계에서 하는 일</th><th>인상적인 한마디</th></tr></thead>
+        <tbody>
+          <tr><td><span class="d">D-45</span>개봉 확정</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D-35</span>타깃 관객 정하기</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D-28</span>핵심 메시지</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D-21 ~ D-7</span>채널별 소재 제작</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D-14 ~ D-3</span>검수와 수정</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D-7 ~ D+3</span>배포와 이벤트</td><td></td><td></td><td></td></tr>
+          <tr><td><span class="d">D+7</span>성과 정리</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="eyebrow">인터뷰 후 30분 안에</span><h2>기록 틀</h2>
+      <p class="lede">복사해서 메모장에 채운 뒤 대화창에 붙여 주세요. 퍼소나, 여정 지도, 감정 곡선, 문제 정의를 이 기록으로 고쳐 드릴게요.</p></div>
+    <div class="box tpl">
+      <pre id="tpl">[인터뷰 기록]
+날짜·방식:
+대상: (회사 규모 / 연차 / 맡은 일, 실명·회사명 없이)
+따라간 작품: (장르·개봉 규모만)
+
+H1 가장 힘든 단계: 맞음 / 아님 / 애매
+  근거 (들은 말 그대로):
+H2 수정이 번지는 곳 수: __곳, 걸린 시간: __
+  근거:
+H3 수정 요청 경로: (누가 / 어디로)
+  근거:
+H4 기준 문서: 있음 / 없음 / 일부
+  근거:
+
+가장 바빴던 주: D-__ , 그 주에 한 일:
+가장 많이 다시 하는 일:
+검수에서 자주 걸리는 것:
+AI 도구 경험:
+없애고 싶은 일 하나:
+데모 반응: (쓸 순간 / 안 쓸 이유 / 필요한 허락)
+
+감정 곡선 (1~5): 개봉 확정 _ / 타깃 _ / 핵심 메시지 _ / 소재 제작 _ / 검수와 수정 _ / 배포 _ / 성과 정리 _
+
+인상적인 한마디 (그대로):
+1.
+2.
+3.
+
+예상과 달랐던 것:</pre>
+      <button type="button" id="copy">기록 틀 복사</button>
+      <span class="copied" id="msg" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+</div>
+<div id="v-design" class="view-pane" role="tabpanel" hidden>
+<div class="sheet">
+  <div class="top"><h1>영화 개봉 마케팅 소재 일괄 생성·수정 지원</h1>
+  <div class="legend">
+    <span><i class="lg-ai"></i>AI가 하는 일 (받는 것 → 내놓는 것)</span>
+    <span><i class="lg-p"></i>사람이 확인·결정</span>
+    <span><i class="lg-n"></i>자료</span>
+  </div></div>
+
+  <div class="flow">
+    <section class="zone" aria-label="입력">
+      <h2><b>입력</b>INPUT</h2>
+      <div class="stack">
+        <div class="box">
+          <h3>작품 공개 자료</h3>
+          <p>KMDb·영화제 작품 페이지·기사, 공식 스틸 (작품당 출처 7~21개)</p>
+        </div>
+        <div class="gap"></div>
+        <div class="box person">
+          <span class="tag">사람</span>
+          <h3>운영자 감상</h3>
+          <p>감상.md: 별점·한 줄 평·좋았던 점 (사람만 씀)</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">→</div>
+
+    <section class="zone" aria-label="처리">
+      <h2><b>처리</b>PROCESS</h2>
+      <div class="stack">
+        <div class="box ai">
+          <span class="tag ai">AI</span>
+          <h3>자료 조사</h3>
+          <p><b>작품명 →</b> 출처 번호 단 research.md (researcher)</p>
+        </div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="box person">
+          <span class="tag">사람</span>
+          <h3>메시지 1장 확정</h3>
+          <p>message.md: 핵심 문구·톤·금지어·스포 금지</p>
+        </div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="box ai">
+          <span class="tag ai">AI</span>
+          <h3>채널 소재 만들기</h3>
+          <p><b>메시지 1장+조사 →</b> 블로그·카드 6~7장·캡션 (movie-blog-review, card-news)</p>
+        </div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="box ai">
+          <span class="tag ai">AI</span>
+          <h3>발행 전 검수</h3>
+          <p><b>완성 소재 →</b> 통과·수정 판정 (brand-reviewer, 3편 18건)</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">→</div>
+
+    <section class="zone" aria-label="출력">
+      <h2><b>출력</b>OUTPUT</h2>
+      <div class="stack">
+        <div class="box person">
+          <span class="tag">사람</span>
+          <h3>확인 후 발행</h3>
+          <p>검수 판정 보고 수정 지시 → final.html·카드 PNG·caption.txt·press.md(예시) 직접 업로드. 시연용 웹 데모 별도</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="loop"><b>↺ 수정 경로</b> 카피 수정 요청은 메시지 1장만 고치면 채널 소재 만들기부터 다시 돌아, 전 채널에 33초로 반영 (트로피 실측 1회, 옛 문구 0건)</div>
+
+  <p class="say"><span>30초 설명</span>작품 자료와 운영자 감상을 넣으면 AI가 조사하고, 사람이 확정한 메시지 1장대로 블로그·카드뉴스·캡션을 만든 뒤 AI가 검수하고 사람이 발행을 결정하며, 수정은 메시지 1장만 고치면 33초에 전 채널로 반영됩니다.</p>
+</div>
+</div>
+<div id="v-pitch" class="view-pane" role="tabpanel" hidden>
+<div class="pw">
+  <header class="ph"><span class="eb">3분 발표 · 슬라이드 11장</span><h1>3분 발표</h1>
+  <p class="pl">발표 때 쓰는 슬라이드를 한 장씩 이미지로 옮겼습니다. 장마다 "발표 대본"을 열면 구간 시간과 말할 내용, 손동작 메모를 볼 수 있습니다. 데모 장에서는 이 페이지의 <a href="#demo" data-view="demo">데모 탭</a>으로 넘어가 시연합니다.</p>
+  <p class="pl"><a class="pbtn" href="https://claude.ai/artifact/LrzjJKYx1jyLawDwpzCTW4" target="_blank" rel="noopener">슬라이드로 넘겨 보기 ↗</a></p></header>
+  <ol class="sls"><li class="sl"><figure><img src="assets/pitch/s01.jpg" alt="3분 발표 1번 슬라이드: 표지" loading="lazy" width="1600" height="900"><figcaption><b>01</b><span>표지</span><em>0:00–0:05</em></figcaption></figure><details><summary>발표 대본</summary><p>0:00–0:05. 인사만 짧게. “원시트를 소개하겠습니다.” 바로 다음 장으로 넘어간다.</p></details></li><li class="sl"><figure><img src="assets/pitch/s02.jpg" alt="3분 발표 2번 슬라이드: 짜증 모먼트" loading="lazy" width="1600" height="900"><figcaption><b>02</b><span>짜증 모먼트</span><em>0:05–0:25</em></figcaption></figure><details><summary>발표 대본</summary><p>0:05–0:25 (20초).
+개봉 5일 전, 밤 10시 40분. 배급사 마케터에게 메시지가 옵니다. “메인 카피 한 단어만 바꿀게요.”
+그 한 단어는 블로그 제목, 썸네일, 카드뉴스, 캡션, 릴스 자막에 있고, 포스터와 예고편 자막, 예매처 소개, 보도자료에도 들어가 있습니다.
+한 단어가 소재 열 곳의 수정이 되고, 그 소재를 만든 업체 다섯 곳에 다시 요청해야 합니다.
+손동작: “열 곳”에서 두 손을 펴 보이기.</p></details></li><li class="sl"><figure><img src="assets/pitch/s03.jpg" alt="3분 발표 3번 슬라이드: 누구의 문제인가" loading="lazy" width="1600" height="900"><figcaption><b>03</b><span>누구의 문제인가</span><em>0:25–0:45</em></figcaption></figure><details><summary>발표 대본</summary><p>0:25–0:45 (20초).
+제가 정한 사람은 소규모 수입·배급사의 2년 차 마케터입니다. 두세 명이서 개봉 한 편의 모든 채널을 맡고, 외부 업체들에 방향을 줍니다.
+근거는 채용공고와 제가 운영하는 영화 계정, 그리고 기사·채용공고 20개로 점검한 결과입니다. 네 가설 중 “수정 요청이 여러 곳에서 온다”만 근거가 분명해서, 문제의 중심을 거기에 뒀습니다.
+아직 가설이라 현직 마케터 인터뷰로 확인할 계획입니다. (가설이라는 말을 꼭 하기: 질문에서 약점이 아니라 신뢰가 됨)</p></details></li><li class="sl"><figure><img src="assets/pitch/s04.jpg" alt="3분 발표 4번 슬라이드: 여정의 최저점" loading="lazy" width="1600" height="900"><figcaption><b>04</b><span>여정의 최저점</span><em>0:45–0:55</em></figcaption></figure><details><summary>발표 대본</summary><p>0:45–0:55 (10초).
+개봉 45일 전부터 개봉 뒤 일주일까지 마케터의 감정을 그려 보면, 가장 낮은 곳이 검수와 수정 단계입니다. 문구 하나가 바뀌면 전 채널을 다시 만들어야 하기 때문입니다.
+(시간이 모자라면 이 장은 넘기며 한 문장만.)</p></details></li><li class="sl"><figure><img src="assets/pitch/s05.jpg" alt="3분 발표 5번 슬라이드: 문제 정의" loading="lazy" width="1600" height="900"><figcaption><b>05</b><span>문제 정의</span><em>0:55–1:05</em></figcaption></figure><details><summary>발표 대본</summary><p>0:55–1:05 (10초).
+그래서 질문을 이렇게 세웠습니다. “핵심 메시지 한 곳만 고쳐도 모든 채널의 소재가 함께 바뀌게 할 수 있을까?”
+답이 원시트입니다.</p></details></li><li class="sl"><figure><img src="assets/pitch/s06.jpg" alt="3분 발표 6번 슬라이드: 해결" loading="lazy" width="1600" height="900"><figcaption><b>06</b><span>해결</span><em>1:05–1:15</em></figcaption></figure><details><summary>발표 대본</summary><p>1:05–1:15 (10초).
+원시트는 개봉 메시지 한 장을 기준으로 소재 열 곳을 만들고, 그 한 장만 고치면 전부 다시 만듭니다. 그리고 바뀐 소재를 맡은 업체마다 보낼 요청서까지 뽑습니다. 바로 보여 드리겠습니다.</p></details></li><li class="sl"><figure><img src="assets/pitch/s07.jpg" alt="3분 발표 7번 슬라이드: 데모" loading="lazy" width="1600" height="900"><figcaption><b>07</b><span>데모</span><em>1:15–2:00</em></figcaption></figure><details><summary>발표 대본</summary><p>1:15–2:00 (45초). 여기서 데모 탭으로 넘어간다. 시작 전 “처음 메시지로 되돌리기”가 눌려 있는지 확인.
+실제 제가 리뷰한 다큐 &lt;공순이&gt;의 소재입니다.
+[1 대표의 카피 수정] 메시지 한 칸을 고치자 SNS 소재가 함께 바뀌고 노란색으로 표시됩니다. (누른 뒤 1초 멈추기)
+[2 영화제 수상 소식] 이번엔 수상 소식이 왔습니다. 타이틀 한 칸만 바꾸자 포스터 카피, 예고편 자막, 예매처 소개가 같이 바뀝니다. 아래 업체별 요청서에 다섯 곳에 보낼 요청서가 생겼습니다.
+[3 금지어] 해외 권리자의 요청에 “결국” 같은 금지어가 섞이면 빨간 표시가 뜨고, 요청서와 변경 기록에 보류로 남습니다.
+[4 AI] (시간이 있으면) Claude가 채널마다 말투에 맞춰 다시 씁니다. 10초 넘게 걸리면 “멈추기”를 누르고 “틀만으로도 열 곳이 바뀝니다”로 넘어가기.</p></details></li><li class="sl"><figure><img src="assets/pitch/s08.jpg" alt="3분 발표 8번 슬라이드: 실제로 잰 숫자" loading="lazy" width="1600" height="900"><figcaption><b>08</b><span>실제로 잰 숫자</span><em>2:00–2:25</em></figcaption></figure><details><summary>발표 대본</summary><p>2:00–2:25 (25초). 데모 탭에서 슬라이드로 돌아온다.
+이건 데모만이 아닙니다. 서울독립영화제에서 본 세 편으로 실제 블로그와 카드뉴스를 만들며 쟀습니다.
+&lt;트로피&gt;의 메인 문구 한 단어를 바꾸고, 썸네일·블로그·카드 6장·캡션을 다시 만드는 데 33초. 옛 문구가 남은 곳은 없었습니다.
+블로그 한 편과 카드뉴스 한 세트는 조사부터 검수까지 약 14분입니다. 대화 기록 시각으로 쟀고, 감상을 쓰는 5분도 들어 있습니다.</p></details></li><li class="sl"><figure><img src="assets/pitch/s09.jpg" alt="3분 발표 9번 슬라이드: 검수가 잡은 18건" loading="lazy" width="1600" height="900"><figcaption><b>09</b><span>검수가 잡은 18건</span><em>2:25–2:35</em></figcaption></figure><details><summary>발표 대본</summary><p>2:25–2:35 (10초).
+검수 에이전트는 파일을 고치지 않고 판정만 냅니다. 세 편에서 18건을 잡았고, 반복된 표현은 금지어가 됐습니다. 결말을 암시하는 “결국”, 관점이 실린 “조국” 같은 말입니다.</p></details></li><li class="sl"><figure><img src="assets/pitch/s10.jpg" alt="3분 발표 10번 슬라이드: 구조" loading="lazy" width="1600" height="900"><figcaption><b>10</b><span>구조</span><em>2:35–2:50</em></figcaption></figure><details><summary>발표 대본</summary><p>2:35–2:50 (15초).
+구조는 이렇습니다. 조사 에이전트가 사실을 모으고, 사람이 메시지 1장을 확정합니다. 채널 에이전트가 소재를 만들고, 검수 에이전트가 보고, 마지막은 사람입니다.
+수정 요청은 이 빨간 선을 따라 메시지 1장으로만 돌아옵니다. (손동작: 빨간 점선을 손가락으로 따라 그리기)</p></details></li><li class="sl"><figure><img src="assets/pitch/s11.jpg" alt="3분 발표 11번 슬라이드: 다음 2주" loading="lazy" width="1600" height="900"><figcaption><b>11</b><span>다음 2주</span><em>2:50–3:00</em></figcaption></figure><details><summary>발표 대본</summary><p>2:50–3:00 (10초). 시간이 모자라면 &quot;내가 한 일&quot; 문장을 먼저 말하고 다음 2주는 한 줄로 줄인다.
+다음은 현직 마케터 인터뷰와 실제 보도자료 비교로 가설을 사실로 바꾸는 일입니다.
+대상을 정하고, 규칙을 설계하고, 작품을 보고 감상을 쓰고, 결과를 판단한 건 저이고, 글과 코드는 AI가 썼습니다.
+메시지 한 장으로 만들고, 한 번에 고칩니다. 원시트였습니다. 감사합니다.
+
+예상 질문
+Q. 개인 블로그 일이 배급사 업무와 정말 같나요? → 같지 않습니다. 그래서 가설로 표시하고 인터뷰 질문지를 만들었습니다. 같은 건 “한 메시지가 여러 채널로 퍼진다”는 구조이고, 그 구조에서 수정이 번지는 문제를 먼저 풀었습니다.
+Q. AI 문구를 그대로 내보내도 되나요? → 아니요. 검수 에이전트가 먼저 보고 마지막은 사람이 확인합니다. 18건 모두 발행 전에 고쳤습니다.
+Q. 14분은 어떻게 쟀나요? → 대화 기록의 시각으로. 끊지 않고 진행한 공순이 약 13분, 트로피 약 14분이고 감상 쓰는 5분 포함. 점심이 낀 회생은 따로 표시했습니다.
+Q. 템플릿 치환과 무엇이 다른가요? → 틀로 즉시 조립하고, 버튼을 누르면 Claude가 채널별 말투로 다시 씁니다. 두 결과 모두 바뀐 곳과 금지어를 같은 방식으로 표시하고, 업체별 요청서와 변경 기록이 남습니다.
+Q. 트로피 개봉일 12월 24일은 실제인가요? → 아닙니다. 데모용 가상 날짜이고 화면에도 그렇게 적어 두었습니다. 실제 국내 개봉일은 아직 발표되지 않았습니다.</p></details></li></ol>
+</div>
+</div>
+<script>
+{
+  const dust = document.getElementById('dust');
+  if (dust) for (let i = 0; i < 28; i++) { const e = document.createElement('i'); e.style.left = (50 + Math.random() * 48) + '%'; e.style.top = (Math.random() * 45) + '%'; e.style.animationDuration = (6 + Math.random() * 7) + 's'; e.style.animationDelay = (-Math.random() * 9) + 's'; dust.appendChild(e); }
+  const root = document.documentElement, exit = document.getElementById('exit');
+  const onScroll = () => { const y = window.scrollY; root.style.setProperty('--house', Math.max(0, 1 - y / 900).toFixed(3)); exit.classList.toggle('show', y > 700); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const links = [...document.querySelectorAll('.tabs a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const seen = new Set();
+  const set = id => { seen.add(id); links.forEach(a => { const k = a.getAttribute('href').slice(1); a.classList.toggle('on', k === id); a.classList.toggle('seen', seen.has(k) && k !== id); if (k === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+  set('r1');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { set(e.target.id); const a = map.get(e.target.id); if (a) { const nav = a.parentElement; nav.scrollTo({ left: Math.max(0, a.offsetLeft - 16), behavior: 'smooth' }); } } });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('.ch').forEach(s => io.observe(s));
+  }
+}
+</script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const fields = ['title','core','sub','tone','score','keywords','banned'];
+  const fields = ['title','core','sub','badge','release','tone','score','keywords','banned'];
   const PRESETS = {
     gong: {
-      sheet: { title: '공순이', core: '부끄러웠던 이름, 자랑스러운 이름', sub: '딸이 3년 동안 따라다닌 엄마의 일터', tone: 'warm', score: '5.0', keywords: '엄마영화, 가족다큐, 독립영화추천', banned: '결국, 역대급, 무조건, 눈물 버튼' },
-      genre: '다큐멘터리 영화 리뷰', introLead: '흔한 효도 다큐가 아닙니다.', director: '유소영', reviewNo: '여덟 번째', emoji: ' 🌼',
+      sheet: { title: '공순이', core: '부끄러웠던 이름, 자랑스러운 이름', sub: '딸이 3년 동안 따라다닌 엄마의 일터', badge: '제27회 전주국제영화제 한국경쟁', release: '', tone: 'warm', score: '5.0', keywords: '엄마영화, 가족다큐, 독립영화추천', banned: '결국, 역대급, 무조건, 눈물 버튼' },
+      genre: '다큐멘터리 영화 리뷰', verb: '기록한 다큐멘터리', introLead: '흔한 효도 다큐가 아닙니다.', director: '유소영', reviewNo: '여덟 번째', emoji: ' 🌼',
       pressTail: '전주 사흘 매진 다큐',
       pressLead: (title, sub) => `유소영 감독의 첫 장편 다큐멘터리 <${title}>가 관객을 찾고 있다. ${sub} 기록한 이 작품은 제27회 전주국제영화제 한국경쟁 부문에서 처음 공개돼 상영 사흘간 매진을 기록했다.`,
       pressFacts: '감독 유소영, 3년 촬영, 전주국제영화제 한국경쟁, 상영 사흘간 매진',
       img: 'still-cover.jpg', coverImg: 'still-gong-mom.jpg', thumbAlt: '함께 크게 웃는 엄마와 딸', coverAlt: '노란 작업 장갑을 끼고 이야기하는 어머니 김공순 씨', thumbPos: '30% 50%', coverPos: '66% 30%', credit: '필름땀',
       s1: { field: 'core', value: '부끄러웠던 이름, 다시 부르는 이름', who: '대표', label: '"자랑스러운 이름"을 "다시 부르는 이름"으로' },
-      s2: { field: 'sub', value: '딸이 결국 3년 동안 따라다닌 엄마의 일터', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 금지어 "결국"이 섞인 경우' }
+      s2: { field: 'sub', value: '딸이 결국 3년 동안 따라다닌 엄마의 일터', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 금지어 "결국"이 섞인 경우' },
+      s3: { set: { badge: '제27회 전주국제영화제 농심신라면상 수상' }, who: '대표', when: '수상 다음 날 09:30', title: '영화제 수상 소식: 타이틀 바꾸기', label: '"전주국제영화제 농심신라면상 수상"으로, 기록까지' }
     },
     trophy: {
-      sheet: { title: '트로피', core: '아버지의 훈장, 소희의 트로피', sub: '조선학교에 다니는 열네 살 재일코리안 소녀의 이야기', tone: 'plain', score: '3.0', keywords: '재일코리안, 조선학교, 성장영화', banned: '결국, 끝내, 조국, 북한 사람들, 찬양' },
-      genre: '영화 리뷰', introLead: '흔한 청춘 영화가 아닙니다.', director: '손명아', reviewNo: '아홉 번째', emoji: ' 🏅',
+      sheet: { title: '트로피', core: '아버지의 훈장, 소희의 트로피', sub: '조선학교에 다니는 열네 살 재일코리안 소녀의 이야기', badge: '제30회 부천국제판타스틱영화제 초청', release: '12월 개봉 예정', tone: 'plain', score: '3.0', keywords: '재일코리안, 조선학교, 성장영화', banned: '결국, 끝내, 조국, 북한 사람들, 찬양' },
+      genre: '영화 리뷰', verb: '그린 영화', introLead: '흔한 청춘 영화가 아닙니다.', director: '손명아', reviewNo: '아홉 번째', emoji: ' 🏅',
       pressTail: '부천 매진작 12월 개봉 예정',
       pressLead: (title, sub) => `손명아 감독의 장편 데뷔작 <${title}>가 12월 국내 개봉을 앞두고 있다. ${sub} 그린 이 작품은 제30회 부천국제판타스틱영화제에서 두 회차 모두 매진됐고, 감독은 일본 TAMA 영화상 최우수 신진감독상을 받았다.`,
       pressFacts: '감독 손명아 장편 데뷔작, 12월 국내 개봉 예정(날짜 미정), 부천국제판타스틱영화제 두 회차 매진, TAMA 영화상 최우수 신진감독상',
       img: 'still-trophy.jpg', thumbAlt: '교복 차림으로 뒤를 돌아보는 소희', coverAlt: '뒤를 돌아보는 소희', thumbPos: '45% 30%', coverPos: '58% 30%', credit: '2026 K2 Pictures',
       s1: { field: 'core', value: '아버지의 훈장, 소희의 무대', who: '대표', label: '"소희의 트로피"를 "소희의 무대"로' },
-      s2: { field: 'sub', value: '조국의 훈장을 판 열네 살 재일코리안 소녀의 이야기', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 관점이 실린 금지어 "조국"이 섞인 경우' }
+      s2: { field: 'sub', value: '조국의 훈장을 판 열네 살 재일코리안 소녀의 이야기', who: '해외 권리자(제작사·세일즈사)', label: '한 줄 설명에 관점이 실린 금지어 "조국"이 섞인 경우' },
+      s3: { set: { release: '12월 24일 개봉' }, who: '팀 내부', when: 'D-21 14:00', title: '개봉일 확정: 개봉 문구 바꾸기', label: '"12월 개봉 예정"을 "12월 24일 개봉"으로 (데모용 가상 날짜), 기록까지' }
     }
   };
   let P = PRESETS.gong;
@@ -313,6 +2096,11 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
       reel: `"${l1}"\n→ ${l2}`,
       pressTitle: `<${title}>, "${l1}${l2 ? ', ' + l2 : ''}"…${P.pressTail}`,
       pressLead: P.pressLead(title, j(m.sub, '을', '를')),
+      posterTop: m.badge.trim(),
+      posterCopy: `${l1},\n${l2}`,
+      posterBottom: `<${title}>` + (m.release.trim() ? `\n${m.release.trim()}` : ''),
+      trailer: (m.badge.trim() ? m.badge.trim() + '\n\n' : '') + `${l1}\n${l2}\n\n<${title}>` + (m.release.trim() ? `\n${m.release.trim()}` : ''),
+      ticket: (m.badge.trim() ? `[${m.badge.trim()}] ` : '') + `${j(m.sub, '을', '를')} ${P.verb}입니다. ${l1}에서 ${l2 || l1}까지, ${warm ? '천천히 따라가 보세요.' : '담담하게 따라갑니다.'}` + (m.release.trim() ? ` ${m.release.trim()}.` : ''),
       tags: [title, title + '리뷰', ...list(m.keywords).map(k => k.replace(/\s/g, '')), '온우주리뷰', 'onspace_film'].map(t => '#' + t).join(' ')
     };
   }
@@ -338,8 +2126,8 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
     return html;
   }
 
-  const groups = { 'o-blog': ['blogTitle','blogIntro'], 'o-thumb': ['thumb'], 'o-cover': ['kick','cover'], 'o-cap': ['caption'], 'o-reel': ['reel'], 'o-press': ['pressTitle','pressLead'], 'o-tags': ['tags'] };
-  const KEYS = ['blogTitle','blogIntro','thumb','kick','cover','caption','reel','pressTitle','pressLead','tags'];
+  const groups = { 'o-blog': ['blogTitle','blogIntro'], 'o-thumb': ['thumb'], 'o-cover': ['kick','cover'], 'o-cap': ['caption'], 'o-reel': ['reel'], 'o-press': ['pressTitle','pressLead'], 'o-poster': ['posterTop','posterCopy','posterBottom'], 'o-trailer': ['trailer'], 'o-ticket': ['ticket'], 'o-tags': ['tags'] };
+  const KEYS = ['blogTitle','blogIntro','thumb','kick','cover','caption','reel','pressTitle','pressLead','posterTop','posterCopy','posterBottom','trailer','ticket','tags'];
   let base = build(initial);
   let aiOut = null;          // AI가 쓴 소재 (메시지를 다시 고치면 지움)
 
@@ -372,7 +2160,58 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
     w.textContent = bad ? '금지어를 고쳐야 내보낼 수 있어요' : chg ? '바뀐 곳을 노란색으로 표시했어요' : '처음 메시지 그대로예요';
     $('vs').textContent = chg
       ? `손으로 하면 ${chg}곳을 따로 열어 고치고 다시 검수해야 합니다. 원시트에서는 ${edits}칸만 고쳤습니다.`
-      : '한 단어를 바꾸면 일곱 곳을 따로 열어야 합니다. 원시트에서는 한 칸만 고칩니다.';
+      : '한 단어를 바꾸면 열 곳을 따로 열고, 업체 다섯 곳에 따로 요청해야 합니다. 원시트에서는 한 칸만 고칩니다.';
+    drawVend(m, now, banned);
+  }
+
+  // ── 업체별 요청서 ──
+  const VENDORS = [
+    { name: '온라인 대행사', role: 'SNS·블로그', ids: ['o-blog','o-thumb','o-cover','o-cap','o-reel','o-tags'] },
+    { name: '홍보대행사', role: '보도자료·기자 배포', ids: ['o-press'] },
+    { name: '포스터·디자인사', role: '포스터·전단', ids: ['o-poster'] },
+    { name: '예고편 제작사', role: '예고편', ids: ['o-trailer'] },
+    { name: '예매처·극장', role: '작품 소개 페이지', ids: ['o-ticket'] }
+  ];
+  const CARD = { 'o-blog': '블로그 제목·도입', 'o-thumb': '블로그 썸네일', 'o-cover': '카드뉴스 표지', 'o-cap': '인스타 캡션', 'o-reel': '릴스 첫 자막', 'o-tags': '해시태그', 'o-press': '보도자료 제목·리드', 'o-poster': '포스터 카피', 'o-trailer': '예고편 엔드 카드 자막', 'o-ticket': '예매처 작품 소개' };
+  function drawVend(m, now, banned) {
+    const box = $('vendList'); box.textContent = '';
+    const changedFields = fields.filter(f => m[f] !== initial[f]);
+    let n = 0, holds = 0;
+    VENDORS.forEach(v => {
+      const ids = v.ids.filter(id => groups[id].some(k => base[k] !== now[k]));
+      if (!ids.length) return;
+      n++;
+      const hold = ids.some(id => groups[id].some(k => banned.some(w => w && now[k].includes(w))));
+      if (hold) holds++;
+      const text = [
+        `[<${m.title.trim()}> 소재 수정 요청] ${v.name} 담당자님께`,
+        '',
+        '바뀐 기준 (메시지 1장)',
+        ...changedFields.map(f => `- ${LABEL[f]}: "${show(f, initial[f]) || '(없음)'}" → "${show(f, m[f]) || '(없음)'}"`),
+        '',
+        '고칠 소재와 새 문구',
+        ...ids.map(id => `- ${CARD[id]}: ${groups[id].map(k => now[k]).filter(Boolean).join(' / ').replace(/\n+/g, ' ')}`),
+        '',
+        `금지어: ${list(m.banned).join(', ')}`,
+        hold ? '※ 금지어가 들어 있어 확인을 마친 뒤 보냅니다.' : '시안은 메시지 1장 기준으로 확인 부탁드립니다.'
+      ].join('\n');
+      const card = document.createElement('div'); card.className = 'vreq' + (hold ? ' hold' : '');
+      const head = document.createElement('div'); head.className = 'vreq-head';
+      const b = document.createElement('b'); b.textContent = v.name;
+      const sm = document.createElement('small'); sm.textContent = v.role + ' · 소재 ' + ids.length + '곳' + (hold ? ' · 보류' : '');
+      head.append(b, sm);
+      const pre = document.createElement('pre'); pre.textContent = text;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '요청서 복사';
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요'; }
+        catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = '선택했어요. Ctrl+C로 복사하세요'; }
+        setTimeout(() => btn.textContent = '요청서 복사', 2200);
+      });
+      card.append(head, pre, btn); box.append(card);
+    });
+    $('nVend').textContent = n;
+    $('vendSum').textContent = n ? `요청서 ${n}장` + (holds ? ` · 보류 ${holds}장` : '') : '바뀐 소재가 없어요';
+    $('vendSum').className = 'pill' + (holds ? ' bad' : n ? ' chg' : '');
   }
 
   function sheetChanged() {
@@ -383,6 +2222,7 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
   $('sheet').addEventListener('submit', e => e.preventDefault());
   $('s1').addEventListener('click', () => { $(P.s1.field).value = P.s1.value; $('who').value = P.s1.who; sheetChanged(); addLog('D-5 22:40'); });
   $('s2').addEventListener('click', () => { $(P.s2.field).value = P.s2.value; $('who').value = P.s2.who; sheetChanged(); addLog('D-4 10:15'); });
+  $('s3').addEventListener('click', () => { Object.entries(P.s3.set).forEach(([f, v]) => $(f).value = v); $('who').value = P.s3.who; sheetChanged(); addLog(P.s3.when); });
   function resetAll() { fields.forEach(f => $(f).value = initial[f]); aiOut = null; setStatus(''); lastLogged = { ...initial }; logs.length = 0; drawLog(); $('logHint').textContent = '고친 칸, 요청한 곳, 함께 바뀐 소재 수가 변경 기록에 한 줄로 남습니다. message.md의 「바뀐 기록」과 같은 모양입니다.'; render(); }
   function useWork(key) {
     if (ctl) ctl.abort();
@@ -395,13 +2235,14 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
     $('crThumb').textContent = 'ⓒ ' + P.credit; $('crCover').textContent = '© ' + P.credit;
     $('s1').querySelector('small').textContent = P.s1.label + ', 기록까지';
     $('s2').querySelector('small').textContent = P.s2.label + ', 기록에 "보류"로 남음';
+    $('s3').querySelector('.t').textContent = P.s3.title; $('s3').querySelector('small').textContent = P.s3.label;
     resetAll();
   }
   document.querySelectorAll('.work').forEach(b => b.addEventListener('click', () => useWork(b.dataset.work)));
   $('reset').addEventListener('click', resetAll);
 
   // ── 변경 기록 ──
-  const LABEL = { title: '작품명', core: '핵심 메시지', sub: '한 줄 설명', tone: '톤', score: '온우주별점', keywords: '키워드', banned: '금지어' };
+  const LABEL = { title: '작품명', core: '핵심 메시지', sub: '한 줄 설명', badge: '타이틀', release: '개봉 문구', tone: '톤', score: '온우주별점', keywords: '키워드', banned: '금지어' };
   const TONE = { warm: '따뜻하게', plain: '담백하게' };
   const show = (f, v) => f === 'tone' ? TONE[v] || v : v;
   let lastLogged = { ...initial };
@@ -471,10 +2312,13 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
       '- kick: 원래 그대로 두는 것이 기본. 이모지 금지.',
       '- caption: ~어요체. 첫 줄 끝에만 이모지 하나 허용. 둘째 줄 "#온우주리뷰 ' + P.reviewNo + ', ' + P.director + ' 감독 <작품명>"과 별점 줄은 유지.',
       '- reel: 릴스 0~3초 첫 자막, 두 줄. tags: 공백으로 나눈 해시태그.',
+      '- posterTop: 메시지 1장의 타이틀을 글자 그대로(비어 있으면 빈 문자열). posterCopy: 줄바꿈 \\n 으로 나눈 두 줄, 줄마다 14자 이내. posterBottom: "<작품명>", 개봉 문구가 있으면 다음 줄에 글자 그대로.',
+      '- trailer: 예고편 마지막 화면 자막. 타이틀, 두 줄 카피, <작품명>, 개봉 문구 순서로 줄바꿈 \\n. ticket: 예매처 작품 소개, 합쇼체 2문장 이내, 타이틀이 있으면 [타이틀]로 시작하고 개봉 문구가 있으면 끝에 붙인다.',
+      '- 타이틀과 개봉 문구는 메시지 1장에 있는 그대로만 쓰고 새로 만들지 않는다.',
       '- pressTitle, pressLead: 보도자료. 신문 기사체(~다), 객관적으로. 감상·별점·이모지 금지. pressLead는 3문장 이내, 원래 리드의 사실(' + P.pressFacts + ')만 쓴다.',
       '',
       '메시지 1장:',
-      JSON.stringify({ 작품명: m.title, 핵심메시지: m.core, 한줄설명: m.sub, 톤: m.tone === 'warm' ? '따뜻하게' : '담백하게', 온우주별점: m.score, 키워드: list(m.keywords), 금지어: list(m.banned) }, null, 1),
+      JSON.stringify({ 작품명: m.title, 핵심메시지: m.core, 한줄설명: m.sub, 타이틀: m.badge, 개봉문구: m.release, 톤: m.tone === 'warm' ? '따뜻하게' : '담백하게', 온우주별점: m.score, 키워드: list(m.keywords), 금지어: list(m.banned) }, null, 1),
       '',
       '원래 소재(메시지 고치기 전):',
       JSON.stringify(base, null, 1),
@@ -527,3 +2371,42 @@ footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: grid; 
   render();
 })();
 </script>
+<script>
+document.getElementById('copy').addEventListener('click', () => {
+  const text = document.getElementById('tpl').textContent;
+  const msg = document.getElementById('msg');
+  const fallback = () => {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('tpl'));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    msg.textContent = '복사가 막혀서 글자를 선택해 두었어요. Ctrl+C로 복사해 주세요.';
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => { msg.textContent = '복사했어요.'; }, fallback);
+  } catch (e) { fallback(); }
+});
+</script>
+<script>
+(function () {
+  var panes = { case: document.getElementById('v-case'), demo: document.getElementById('v-demo'), persona: document.getElementById('v-persona'), mat: document.getElementById('v-mat'), iv: document.getElementById('v-iv'), design: document.getElementById('v-design'), pitch: document.getElementById('v-pitch') };
+  var btns = [].slice.call(document.querySelectorAll('.appbar button.view'));
+  var pos = { case: 0, demo: 0, persona: 0, mat: 0, iv: 0, design: 0, pitch: 0 }, cur = 'case';
+  function show(v, push) {
+    if (!panes[v]) v = 'case';
+    if (v === cur && !push) return;
+    pos[cur] = window.scrollY;
+    Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== v; panes[k].classList.toggle('in', k === v); });
+    btns.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.view === v)); if (b.dataset.view === v) { var bar = b.parentElement; bar.scrollTo({ left: Math.max(0, b.offsetLeft - 16), behavior: 'smooth' }); } });
+    cur = v;
+    window.scrollTo(0, pos[v] || 0);
+    if (push !== false) history.replaceState(null, '', v === 'case' ? location.pathname + location.search : '#' + v);
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.view); }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-view]');
+    if (!a) return; e.preventDefault(); pos[a.dataset.view] = 0; show(a.dataset.view);
+  });
+  var h = location.hash.slice(1); if (h === 'demo' || h === 'persona' || h === 'mat' || h === 'iv' || h === 'design' || h === 'pitch') { cur = h; Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== h; }); btns.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.view === h)); }); }
+})();
+</script>
+</body>
+</html>
