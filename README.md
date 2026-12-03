@@ -8,7 +8,7 @@
 
 ![Claude Code](https://img.shields.io/badge/Claude_Code-14120F?style=for-the-badge&logo=anthropic&logoColor=C9A24A)
 ![Sub Agents](https://img.shields.io/badge/Sub_Agents-23-C9A24A?style=for-the-badge&labelColor=14120F)
-![Projects](https://img.shields.io/badge/Projects-6-C9A24A?style=for-the-badge&labelColor=14120F)
+![Projects](https://img.shields.io/badge/Projects-7-C9A24A?style=for-the-badge&labelColor=14120F)
 ![Markdown](https://img.shields.io/badge/Markdown-14120F?style=for-the-badge&logo=markdown&logoColor=C9A24A)
 ![HTML](https://img.shields.io/badge/HTML-14120F?style=for-the-badge&logo=html5&logoColor=C9A24A)
 ![Python](https://img.shields.io/badge/Python-14120F?style=for-the-badge&logo=python&logoColor=C9A24A)
@@ -17,7 +17,7 @@
 
 <br>
 
-<img src="assets/head-projects.png" width="100%" alt="NOW SHOWING · 상영 중인 작품 6편">
+<img src="assets/head-projects.png" width="100%" alt="NOW SHOWING · 상영 중인 작품 7편">
 
 <table>
 <tr>
@@ -103,14 +103,14 @@
 <tr>
 <td colspan="2" valign="top">
 
-<a href="07_onesheet/"><img src="07_onesheet/design.png" alt="원시트 설계도: 입력, 처리, 출력"></a>
+<a href="07_onesheet/"><img src="assets/07_onesheet.jpg" alt="원시트 케이스 스터디 표지: 한 단어가 여섯 곳의 수정이 될 때"></a>
 
 ### 📝 원시트: 영화 개봉 마케팅 소재 일괄 생성·수정 지원
 `AI 에이전트` `B2B 기획` `MVP`
 
-배급사 마케터의 카피 수정 반복을 **메시지 1장**과 AI 에이전트로 줄입니다. 실제 관람작 3편으로 측정해 블로그+카드뉴스 한 편 약 **13~14분**, 한 단어 수정을 전 채널에 반영하는 데 **33초**.
+배급사 마케터의 카피 수정 반복을 **메시지 1장**과 AI 에이전트로 줄입니다. 실제 관람작 3편으로 측정해 블로그+카드뉴스 한 편 약 **13~14분**, 한 단어 수정을 전 채널에 반영하는 데 **33초**, 검수가 발행 전 잡은 문제 **18건**. 케이스 스터디·데모·설계도·3분 발표를 **탭 7개 한 페이지**로 묶었습니다.
 
-**[▶ 원시트 보기](07_onesheet/)**
+**[▶ 원시트 보기](07_onesheet/)** · **[▶ 한 페이지로 보기](https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk)**
 
 </td>
 </tr>
@@ -301,6 +301,41 @@ flowchart LR
 | 📣 **조사로 만든 대응안** | [내일 대응안](06_tictoccroc-competitor-research/plan.md) · [랜딩페이지](06_tictoccroc-competitor-research/landing.html) · [광고 이미지 프롬프트](06_tictoccroc-competitor-research/kv.md) |
 
 <sub>※ 학습용 MVP이며 조사한 회사들과 관계없습니다. 광고 시안 그림은 이미지 AI로 직접 만든 것입니다.</sub>
+
+<br>
+
+<img src="assets/title-07.png" width="100%" alt="NO. 07 — 원시트: 영화 개봉 마케팅 소재 일괄 생성·수정">
+
+> 개봉 D-5 밤, "카피 한 단어만 바꿔 주세요" — 그 한 단어를 메시지 1장에서만 고치면 모든 채널 소재가 함께 바뀝니다.
+
+<table>
+<tr>
+<td align="center" width="25%">📄<br><b>메시지 1장</b><br><sub>핵심 문구 · 톤 · 금지어</sub></td>
+<td align="center" width="25%">🗂️<br><b>소재 10곳</b><br><sub>SNS 6 · 배급 4 · 업체 요청서 5종</sub></td>
+<td align="center" width="25%">⏱️<br><b>33초</b><br><sub>한 단어 수정 · 옛 문구 0건</sub></td>
+<td align="center" width="25%">🔍<br><b>검수 18건</b><br><sub>세 편 모두 발행 전 수정</sub></td>
+</tr>
+</table>
+
+```mermaid
+flowchart LR
+    A([🎞️ 작품 공개 자료<br>+ 감상]) --> B[🔎 조사 에이전트]
+    B --> C[📄 메시지 1장<br>사람이 확정]
+    C --> D[🗂️ 채널 소재<br>블로그 · 카드뉴스 · 캡션 · 보도자료]
+    D --> E{🔍 검수 에이전트}
+    E --> F([✅ 사람 확인 → 발행])
+    E -. 걸린 표현 .-> C
+    G([✏️ 수정 요청]) -. 메시지 1장으로만 .-> C
+```
+
+| 📂 보기 | 링크 |
+|---|---|
+| 🌐 **한 페이지 (탭 7개)** | [케이스 스터디](https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk) · [데모](https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk#demo) · [설계도](https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk#design) · [3분 발표](https://claude.ai/artifact/HDeNw41Ym6hAEjVjunQtQk#pitch) · [같은 페이지 index.html](07_onesheet/index.html) |
+| 📘 **프로젝트 요약** | [README — 문제 · 만든 것 · 결과 · 한계 · 사용법](07_onesheet/README.md) |
+| 🧭 **설계 · 과정** | [설계도 한 장](07_onesheet/design.png) · [케이스 스터디 구조도](07_onesheet/assets/case-design.png) · [데모 변경 기록](07_onesheet/assets/demo-log.png) |
+| 🎤 **3분 발표** | [슬라이드 11장](07_onesheet/assets/pitch/) |
+
+<sub>※ 퍼소나·여정은 가정이며 현직 마케터 인터뷰 전입니다. 배급사 공식 스틸·포스터는 저작권 때문에 저장소에 포함하지 않았습니다(발표 슬라이드의 스틸은 흐리게 처리).</sub>
 
 <br>
 
